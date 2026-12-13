@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stories de treino</title>
-<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o texto da atividade ou um GPX, e a página desenha 27 modelos de números, texto, mapa e gráficos para copiar como PNG. Parecido com Share Aura ou com o Stats Sticker do Strava.">
+<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o print das parciais, o texto da atividade ou um GPX, e a página desenha 40 modelos de números, texto, rota, parciais e gráficos para copiar como PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:28px
 @media(min-width:960px){main{grid-template-columns:380px minmax(0,1fr)}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}}
 h2{font:800 19px/1.2 "Inter Tight",sans-serif;margin:24px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 aside h2:first-child{margin-top:0}
+h3.sub{font:800 16px/1.2 "Inter Tight",sans-serif;margin:20px 0 4px}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 4px}
 textarea,input[type=text],select{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{resize:vertical}
@@ -46,6 +47,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .row input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:4px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);margin:0}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
+.warn{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--acc);background:var(--field);border-radius:8px;font-size:14px;white-space:pre-line}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .top h2{margin:0;font-size:24px}
 #status{font-size:14px;color:var(--mute)}
@@ -57,7 +59,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .frame img{position:absolute;display:block}
 .card .row{margin-top:10px;gap:8px}
 .card button{flex:1;padding:0 10px;font-size:14px}
-.locked{margin-top:22px;font-size:15px;color:var(--mute)}
+.locked{margin-top:22px;font-size:15px;color:var(--mute);white-space:pre-line}
 .how{margin-top:40px;border-top:2px solid var(--ink);padding-top:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .how h3{font:800 17px "Inter Tight",sans-serif;margin:0 0 6px}
 .how p,.how ol{margin:0;color:var(--mute);font-size:15px}
@@ -87,7 +89,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 
 <h2>2. Seu treino</h2>
 <button type="button" class="big" id="pasteBtn">Colar do Strava</button>
-<p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Um print da tela do treino também serve.</p>
+<p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Se a figurinha copiada tiver o mapa, a rota também é lida. Um print da tela do treino também serve.</p>
 <div class="row file">
 <label>Escolher print<input type="file" id="shot" accept="image/*"></label>
 <label>Enviar GPX<input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
@@ -95,6 +97,14 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 </div>
 <div id="pz" class="pz" contenteditable="true" role="textbox" aria-label="Área para colar">Se o botão não funcionar, segure aqui e escolha Colar.</div>
 <p class="hint" id="ocr" aria-live="polite"></p>
+
+<h3 class="sub">Parciais</h3>
+<p class="hint">No Strava, abra o treino, entre em Parciais e tire um print da lista. Depois toque em um dos botões. Os outros números do treino não mudam.</p>
+<div class="row file">
+<button type="button" id="splitBtn">Colar parciais</button>
+<label>Print das parciais<input type="file" id="splitShot" accept="image/*"></label>
+</div>
+
 <label for="raw" style="margin-top:14px">Texto lido ou colado</label>
 <textarea id="raw" placeholder="Também dá para colar o texto da atividade do strava.com ou digitar, como: 10,02 km  52:13  5:13 /km"></textarea>
 
@@ -115,9 +125,10 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <div class="w" data-f="res"><label for="res">Resultado</label><input type="text" id="res" placeholder="For time · 21-15-9 ou AMRAP 20 · 8 rounds"></div>
 <div class="w" data-f="wod"><label for="wod">Movimentos (um por linha)</label><textarea id="wod" rows="3" placeholder="Thruster 43 kg&#10;Pull-up"></textarea></div>
 <div class="w" data-f="est"><label for="est">Estações e trechos (nome e tempo, um por linha)</label><textarea id="est" rows="4" placeholder="Run 1  4:40&#10;SkiErg 1000 m  4:25"></textarea></div>
-<div class="w" data-f="parciais"><label for="parciais" id="l-parciais">Parciais (ritmo de cada km)</label><textarea id="parciais" rows="2" placeholder="5:12, 5:05, 5:01"></textarea></div>
+<div class="w" data-f="parciais"><label for="parciais" id="l-parciais">Parciais (um km por linha, ou separados por vírgula)</label><textarea id="parciais" rows="3" placeholder="1  5:12&#10;2  5:05&#10;3  5:01"></textarea></div>
 <div class="w" data-f="nota"><label for="nota">Frase ou nota (usada nos modelos de texto)</label><textarea id="nota" rows="2" placeholder="Pernas pesadas, cabeça leve."></textarea></div>
 </div>
+<div class="warn" id="warn" role="status" hidden></div>
 
 <h2>4. Estilo</h2>
 <label>Cor do texto</label>
@@ -140,7 +151,8 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <button type="button" data-v="all">Todos</button>
 <button type="button" data-v="num">Números</button>
 <button type="button" data-v="txt">Texto</button>
-<button type="button" data-v="map">Mapa e gráficos</button>
+<button type="button" data-v="rota">Rota</button>
+<button type="button" data-v="parc">Parciais</button>
 <button type="button" data-v="sp">Da modalidade</button>
 </div>
 <div class="grid" id="grid"></div>
@@ -149,7 +161,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <div class="how">
 <div><h3>No iPhone</h3><ol><li>Toque em <b>Copiar</b> no modelo.</li><li>Abra o story no Instagram com a sua foto.</li><li>Toque em "Adicionar figurinha", que aparece sozinho, ou segure a tela e escolha Colar.</li></ol></div>
 <div><h3>No Android</h3><p>Toque em <b>Baixar PNG</b>. No story, use o ícone de figurinha, escolha a opção de foto e selecione o PNG. Também dá para baixar o <b>Story pronto</b> já com a sua foto.</p></div>
-<div><h3>Do Strava para cá</h3><p>No app do Strava, toque em Compartilhar, depois em Copiar, e então em <b>Colar do Strava</b> aqui. A figurinha do Strava só traz os números principais. Para ter rota, parciais e altimetria, use um print da tela de parciais ou o GPX (no site, menu "…", Exportar GPX).</p></div>
+<div><h3>Do Strava para cá</h3><p>Copie a figurinha do Strava e toque em <b>Colar do Strava</b>. Para as parciais, tire um print da tela Parciais e use <b>Print das parciais</b>. A rota vem da figurinha com mapa ou do GPX (no site, menu "…", Exportar GPX).</p></div>
 </div>
 </section>
 </main>
@@ -157,12 +169,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 
 <script>
 {
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const F={a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace',h:'Caveat, "Segoe Print", cursive'};
-const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all'};
-const GEO={route:null,prof:null};
-const OUT={};
-let photo=null,timer=0,busy=false,again=false,isSample=true;
+/*<pure>*/
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const SP={
   run:{n:'Corrida',w:'CORRIDA',t:'Corrida',dist:1,rate:'pace',f:['tempo','km','ritmo','elev','fc','cal','cad','parciais']},
@@ -171,8 +178,6 @@ const SP={
   cross:{n:'Crossfit',w:'CROSSFIT',t:'WOD',dist:0,rate:'',f:['tempo','res','wod','fc','fcmax','cal']},
   hybrid:{n:'Hybrid Racing',w:'HYBRID RACING',t:'Hybrid racing',dist:1,rate:'pace',f:['tempo','km','ritmo','est','fc','fcmax','cal']}
 };
-const IDS=['titulo','data','nota','tempo','km','ritmo','vel','elev','watts','fc','fcmax','cal','cad','res','wod','est','parciais'];
-const COMMON=['titulo','data','nota'];
 
 /* ---------- formatos ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -182,78 +187,227 @@ const fD=(k,d=2)=>(k||0).toFixed(d).replace('.',',');
 const fN=n=>Math.round(n||0).toLocaleString('pt-BR');
 const num=v=>{let s=String(v||'').replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))||0};
 const fDate=d=>`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
-const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const MI=1.609344;
+/* "52:13", "1:02:34", "5'13", "52.13", "1h 2m", "1h02", "52m 13s", "52min" */
 function parseTime(str){
   str=String(str||'').trim();if(!str)return 0;
-  let m=str.match(/(\d+):(\d{2})(?::(\d{2}))?/);
+  const m=str.match(/(\d+)\s*[:.'](\d{2})(?:\s*[:.'](\d{2}))?(?!\d)/);
   if(m)return m[3]!==undefined?+m[1]*3600+ +m[2]*60+ +m[3]:+m[1]*60+ +m[2];
-  const h=str.match(/(\d+)\s*h/i),mi=str.match(/(\d+)\s*m(?:in)?(?![a-z])/i),se=str.match(/(\d+)\s*s\b/i);
+  const h=str.match(/(\d+)\s*h/i),mi=str.match(/(\d+)\s*m(?:in)?(?![a-z])/i)||(h&&str.match(/h\s*(\d{1,2})(?!\d)/i)),se=str.match(/(\d+)\s*s(?:eg)?\b/i);
   return (h?+h[1]*3600:0)+(mi?+mi[1]*60:0)+(se?+se[1]:0);
 }
 
-/* ---------- leitura de texto (Strava, OCR, digitado) ---------- */
-const RX={
-  dist:/(\d+(?:[.,]\d+)?)\s*km\b(?!\s*\/\s*h)/i,
-  pace:/(\d{1,2}:\d{2})\s*\/\s*km/i,
-  time:/(\d+:\d{2}(?::\d{2})?|\d+\s*h(?:\s*\d+\s*m(?:in)?)?(?:\s*\d+\s*s)?|\d+\s*m(?:in)?\s*\d+\s*s|\d+\s*min\b)/i,
-  elev:/(\d[\d.,]*)\s*m\b/i,
-  n:/(\d[\d.,]*)/,
-  hr:/(\d{2,3})/
-};
-const LB={
-  dist:/^(distance|distância|distancia)\b/i,
-  mov:/(moving time|tempo em movimento|tempo de movimento|tempo em mov)/i,
-  ela:/(elapsed time|tempo decorrido|tempo total)/i,
-  tim:/^(time|tempo|duração|duracao)$/i,
-  pace:/(pace|ritmo)/i,
-  elev:/(elevation|elevação|elevacao|elev\.?\s*gain|ganho de elev|desnível|desnivel|altimetria)/i,
-  cal:/(calories|calorias)/i,
-  hr:/(heart rate|frequência cardíaca|frequencia cardiaca|fc média|fc media|avg hr)/i,
-  hrmax:/(max heart|max hr|fc máx|fc max|cardíaca máx|cardiaca max)/i,
-  cad:/(cadence|cadência|cadencia)/i,
-  pow:/(power|potência|potencia)/i
-};
+/* corrige erros comuns da leitura de imagem e tira horários do dia */
+function clean(t){
+  return String(t||'').replace(/\r/g,'')
+    .replace(/[‘’´`′]/g,"'").replace(/[“”″]/g,'"')
+    .replace(/(?<=\d)[oO](?=[\d\s.,:]|$)|(?<=[\s:.,]|^)[oO](?=\d)/gm,'0')
+    .replace(/(?<=\d)[lI](?=\d)/g,'1')
+    .replace(/(?<=\d\s*\/\s*)(?:krn|kn|lkm)\b/gi,'km')
+    .replace(/(\d{1,2})\s*[.,'](\d{2})\s*"?\s*(?=\/\s*(?:km|mi)\b)/g,'$1:$2 ')
+    .replace(/(^|\s)(?:às|as|at)\s+\d{1,2}[:h]\d{2}(?:\s*[ap]\.?m\.?)?/gim,'$1')
+    .replace(/\b\d{1,2}:\d{2}\s*[ap]\.?m\.?/gi,' ');
+}
+
+/* rótulos do Strava (pt e en). A ordem importa: os mais longos primeiro. */
+const HEAD=[
+  ['mov','tempo em movimento|tempo de movimento|tempo mov\\.?|moving time'],
+  ['ela','tempo decorrido|elapsed time|tempo total|total time'],
+  ['hrmax','fc m[aá]x(?:ima|\\.)?|frequ[eê]ncia card[ií]aca m[aá]xima|max(?:imum)? heart rate|max hr'],
+  ['hr','fc m[eé]dia|frequ[eê]ncia card[ií]aca(?: m[eé]dia)?|avg heart rate|average heart rate|heart rate|avg hr|fc'],
+  ['pace','ritmo m[eé]dio|ritmo|avg pace|average pace|pace'],
+  ['speed','velocidade m[eé]dia|velocidade|avg speed|average speed|speed'],
+  ['dist','dist[aâ]ncia|distance'],
+  ['elev','ganho de eleva[cç][aã]o|ganho de elev\\.?|eleva[cç][aã]o|elevation gain|elev\\.? gain|elevation|desn[ií]vel(?: positivo)?|altimetria|elev\\.?'],
+  ['cal','calorias|calories'],
+  ['cad','cad[eê]ncia(?: m[eé]dia)?|cadence'],
+  ['pow','pot[eê]ncia(?: m[eé]dia)?|avg power|average power|power'],
+  ['tim','tempo|time|dura[cç][aã]o|duration']
+].map(([k,s])=>[k,new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`,'giu')]);
+function scanHead(l){
+  const used=new Uint8Array(l.length),out=[];
+  for(const[k,re]of HEAD){re.lastIndex=0;let m;
+    while((m=re.exec(l))){const a=m.index,b=a+m[0].length;let free=true;for(let i=a;i<b;i++)if(used[i]){free=false;break}
+      if(free){used.fill(1,a,b);out.push({a,b,k})}if(!m[0].length)re.lastIndex++}}
+  return out.sort((x,y)=>x.a-y.a);
+}
+/* pedaços de valor: "1h 2m", "52m 13s", "5:13 /km", "52:13", "10,02 km", "85 m", "640 Cal", "152 bpm" */
+const TOK=/\d+\s*h\s*\d+\s*m(?:in)?(?:\s*\d+\s*s)?|\d+\s*h\s*\d{2}\b|\d+\s*m(?:in)?\s*\d+\s*s\b|\d{1,2}:\d{2}\s*\/\s*(?:km|mi)\b|\d+:\d{2}(?::\d{2})?|\d+(?:[.,]\d+)?\s*(?:km\s*\/\s*h|mph|km|mi|kcal|cal|bpm|ppm|spm|rpm|w|m|h|min|s)\b|\d+(?:[.,]\d+)?/gi;
+function kind(s){
+  if(/\/\s*(km|mi)\b/i.test(s))return 'pace';
+  if(/km\s*\/\s*h|mph/i.test(s))return 'speed';
+  if(/\d\s*(km|mi)\b/i.test(s))return 'dist';
+  if(/:|\d\s*h\b|\d\s*h\s*\d|min\b|\d\s*s\b/i.test(s))return 'dur';
+  if(/kcal|cal\b/i.test(s))return 'cal';
+  if(/bpm|ppm/i.test(s))return 'bpm';
+  if(/spm|rpm/i.test(s))return 'spm';
+  if(/\dw\b|\d\s+w\b/i.test(s))return 'w';
+  if(/\d\s*m\b/i.test(s))return 'm';
+  return 'num';
+}
+const ACCEPT={dist:['dist','num'],mov:['dur'],tim:['dur'],ela:['dur'],pace:['pace','dur'],speed:['speed','num'],elev:['m','num'],cal:['cal','num'],hr:['bpm','num'],hrmax:['bpm','num'],cad:['spm','bpm','num'],pow:['w','num']};
+function val(k,s){
+  const raw=(s.match(/\d+(?:[.,]\d+)?/)||[''])[0],n=num(raw),int=num(raw.replace(/[.,](?=\d{3}$)/,''));
+  switch(k){
+    case 'dist':{const v=/mi\b/i.test(s)?n*MI:n;return v>0&&v<1000?v:null}
+    case 'mov':case 'tim':case 'ela':{const t=parseTime(s);return t>0?t:null}
+    case 'pace':{let t=parseTime(s);if(/\/\s*mi/i.test(s))t/=MI;return t>=60&&t<=3600?t:null}
+    case 'speed':{const v=/mph/i.test(s)?n*MI:n;return v>1&&v<120?v:null}
+    case 'elev':return int<20000?int:null;
+    case 'cal':return int>0&&int<20000?int:null;
+    case 'hr':case 'hrmax':return n>=30&&n<=240?n:null;
+    case 'cad':return n>=20&&n<=260?n:null;
+    case 'pow':return n>=10&&n<=2500?n:null;
+  }
+  return null;
+}
+
+/* uma linha da tela de parciais: "1  5:12  3", "0,4 4:48", "2 | 31,5 km/h" */
+function splitRow(l,ride){
+  l=l.replace(/[|│]/g,' ').trim();
+  const m=l.match(/^(\d{1,3}(?:[.,]\d{1,2})?)\s+(.+)$/);if(!m)return null;
+  const n=num(m[1]),rest=m[2],intN=!/[.,]/.test(m[1]);
+  if(intN?(n<1||n>300):!(n>0&&n<=1))return null;
+  if(intN&&/^(km|mi|m)\b/i.test(rest))return null;
+  const lbl=m[1].replace('.',',');
+  if(!ride||/:\d{2}\s*\/\s*km/i.test(rest)){
+    const pm=rest.match(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/)||rest.match(/(?<![\d.,])(\d{1,2})[.'](\d{2})(?![\d.,])/);
+    if(pm){const p=+pm[1]*60+ +pm[2];if(p>=90&&p<=2400)return{n:lbl,p}}
+  }
+  if(ride){const v=(rest.match(/\d+(?:[.,]\d+)?/g)||[]).map(num).find(x=>x>=4&&x<=90);if(v)return{n:lbl,p:3600/v}}
+  return null;
+}
+function parseSplits(raw,{ride=false,strict=false}={}){
+  const L=clean(raw).split('\n').map(s=>s.trim()).filter(Boolean);
+  const rows=L.map(l=>splitRow(l,ride)).filter(Boolean);
+  if(rows.length>=2)return rows;
+  if(strict)return [];
+  const t=L.join(' ');
+  let ps=[...t.matchAll(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g)].map(x=>+x[1]*60+ +x[2]).filter(p=>p>=90&&p<=2400);
+  if(!ps.length&&ride)ps=(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(num).filter(v=>v>=4&&v<=90).map(v=>3600/v);
+  return ps.map(p=>({p}));
+}
+const splitText=(rows,ride)=>rows.map(r=>`${r.n?r.n+'  ':''}${ride?fD(3600/r.p,1):fP(r.p)}`).join('\n');
+
+/* lê o texto colado ou lido da imagem */
 function parseText(raw){
-  const lines=raw.replace(/\r/g,'').split('\n').map(s=>s.replace(/\t/g,'  ').trim()).filter(Boolean);
+  const lines=clean(raw).split('\n').map(s=>s.replace(/\t/g,'  ').replace(/[|│]/g,' ').trim()).filter(Boolean);
   const L=[];
-  for(const l of lines){if(L.length&&/^(\/\s*km|km|m|bpm|ppm|spm|rpm|kcal|cal|w|km\/h)$/i.test(l))L[L.length-1]+=' '+l;else L.push(l)}
-  const isLab=l=>!!l&&Object.values(LB).some(r=>r.test(l)),hasV=l=>!!l&&/\d/.test(l)&&!isLab(l);
-  let bef=0,aft=0;L.forEach((l,i)=>{if(isLab(l)&&!/\d/.test(l)){if(hasV(L[i-1]))bef++;if(hasV(L[i+1]))aft++}});
-  const find=(lab,val,bad,skip)=>{
-    for(let i=0;i<L.length;i++){
-      if(!lab.test(L[i])||(skip&&skip.test(L[i])))continue;
-      for(const c of aft>bef?[L[i].replace(lab,''),L[i+1],L[i-1]]:[L[i].replace(lab,''),L[i-1],L[i+1]]){
-        if(c!==L[i].replace(lab,'')&&isLab(c))continue;
-        if(!c)continue;if(bad&&bad.test(c))continue;
-        const m=c.match(val);if(m)return m[1];
-      }
+  for(const l of lines){if(L.length&&/^(\/\s*(km|mi)|km|mi|m|bpm|ppm|spm|rpm|kcal|cal|w|km\/h|s|min)$/i.test(l))L[L.length-1]+=' '+l;else L.push(l)}
+  const rideHint=/km\s*\/\s*h/i.test(L.join(' '))&&!/\/\s*km\b/i.test(L.join(' '));
+  const srows=L.map(l=>splitRow(l,rideHint)),nS=srows.filter(Boolean).length,isSplit=i=>nS>=2&&!!srows[i];
+  const H=L.map(scanHead),dig=L.map(l=>/\d/.test(l));
+  const isHead=i=>i>=0&&i<L.length&&H[i].length&&!dig[i];
+  const isVal=i=>i>=0&&i<L.length&&dig[i]&&!H[i].length&&!isSplit(i);
+  let bef=0,aft=0;L.forEach((_,i)=>{if(isHead(i)){if(isVal(i-1))bef++;if(isVal(i+1))aft++}});
+  const V={};
+  const toks=s=>(s.match(TOK)||[]).map(x=>x.trim());
+  const give=(k,s)=>{if(V[k]!=null||!ACCEPT[k].includes(kind(s)))return false;const x=val(k,s);if(x==null)return false;V[k]=x;return true};
+  L.forEach((l,i)=>{
+    const hs=H[i];if(!hs.length||isSplit(i))return;
+    if(dig[i]){/* rótulo e valor na mesma linha */
+      const valFirst=/^\S*\d/.test(l);
+      hs.forEach((h,j)=>{const seg=valFirst?l.slice(j?hs[j-1].b:0,h.a):l.slice(h.b,j+1<hs.length?hs[j+1].a:l.length);for(const s of toks(seg))if(give(h.k,s))break});
+      return;
     }
-    return null;
-  };
+    /* só rótulos: os valores estão na linha de cima ou de baixo, na mesma ordem */
+    for(const vi of aft>=bef?[i+1,i-1]:[i-1,i+1]){
+      if(!isVal(vi))continue;
+      const ts=toks(L[vi]),taken=new Set();
+      if(ts.length===hs.length)hs.forEach((h,j)=>{if(give(h.k,ts[j]))taken.add(j)});
+      hs.forEach(h=>{if(V[h.k]!=null)return;for(let j=0;j<ts.length;j++)if(!taken.has(j)&&give(h.k,ts[j])){taken.add(j);break}});
+      break;
+    }
+  });
+  /* sem rótulo: procura pelo formato */
+  const pool=[];L.forEach((l,i)=>{if(!isSplit(i))toks(l).forEach(s=>pool.push({s,k:kind(s)}))});
+  const first=(k,key)=>{if(V[key]!=null)return;for(const t of pool)if(t.k===k){const x=val(key,t.s);if(x!=null){V[key]=x;return}}};
+  first('dist','dist');first('pace','pace');first('speed','speed');first('cal','cal');first('bpm','hr');first('w','pow');
+  const durs=pool.filter(t=>t.k==='dur').map(t=>parseTime(t.s)).filter(x=>x>0);
+  let T0=V.mov??V.tim??V.ela??null;
+  /* o tempo total é o maior tempo da tela; o primeiro mm:ss costuma ser o ritmo */
+  if(T0==null&&durs.length&&!(nS>=2&&V.dist==null))T0=Math.max(...durs);
+  /* confere tempo, distância e ritmo entre si */
+  const cands=[...new Set([...durs,V.mov,V.tim,V.ela].filter(Boolean))];
+  if(V.dist&&V.pace&&T0){
+    const exp=V.pace*V.dist;
+    if(Math.abs(T0-exp)/exp>.12){const b=cands.reduce((a,x)=>Math.abs(x-exp)<Math.abs(a-exp)?x:a,T0);if(Math.abs(b-exp)/exp<.05)T0=b}
+  }
+  if(V.dist>=1&&T0&&!V.speed&&T0/V.dist<100){
+    const big=cands.filter(x=>x/V.dist>=100);
+    if(big.length){if(V.pace==null&&T0>=120&&T0<=1800)V.pace=T0;T0=Math.max(...big)}
+  }
   const o={};
-  const d=find(LB.dist,RX.dist)||find(LB.dist,RX.n)||(raw.match(RX.dist)||[])[1];if(d)o.km=num(d);
-  const t=find(LB.mov,RX.time,/\/\s*km/)||find(LB.tim,RX.time,/\/\s*km/)||find(LB.ela,RX.time,/\/\s*km/)||(raw.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/\s*km)/i)||[])[1]||(raw.match(/\b(\d+\s*h\s*\d+\s*m(?:in)?|\d+\s*m(?:in)?\s*\d+\s*s)\b/i)||[])[1];
-  if(t)o.tempo=fT(parseTime(t));
-  const p=find(LB.pace,RX.pace)||(raw.match(RX.pace)||[])[1];if(p)o.ritmo=p;
-  const v=raw.match(/(\d+(?:[.,]\d+)?)\s*km\s*\/\s*h/i);if(v)o.vel=v[1];
-  const e=find(LB.elev,RX.elev);if(e)o.elev=num(e);
-  const c=find(LB.cal,RX.n);if(c)o.cal=num(c);
-  const h=find(LB.hr,RX.hr,null,LB.hrmax);if(h)o.fc=+h;
-  const hx=find(LB.hrmax,RX.hr);if(hx)o.fcmax=+hx;
-  const k=find(LB.cad,RX.hr);if(k)o.cad=+k;
-  const w=find(LB.pow,/(\d{2,4})\s*w\b/i)||(raw.match(/\b(\d{2,4})\s*W\b/)||[])[1];if(w)o.watts=+w;
-  const sp=[];
-  for(const l of L){const m=l.match(/^(\d{1,2}(?:[.,]\d+)?)\s+(\d{1,2}:\d{2})\s*(?:\/\s*km)?(?:\s|$)/i);if(m&&num(m[1])<=100)sp.push(m[2])}
-  if(sp.length>1)o.parciais=sp.join(', ');
-  let dm=raw.match(/(\d{1,2}) de ([a-zç]+)\.? de (\d{4})/i);
-  if(dm)o.data=`${dm[1]} ${dm[2].slice(0,3).toLowerCase()} ${dm[3]}`;
-  else if(dm=raw.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),\s*(\d{4})/i)){
+  if(V.dist)o.km=V.dist;if(T0)o.tempo=fT(T0);if(V.pace)o.ritmo=fP(V.pace);if(V.speed)o.vel=fD(V.speed,1);
+  if(V.elev)o.elev=Math.round(V.elev);if(V.cal)o.cal=Math.round(V.cal);if(V.hr)o.fc=Math.round(V.hr);if(V.hrmax)o.fcmax=Math.round(V.hrmax);
+  if(V.cad)o.cad=Math.round(V.cad);if(V.pow)o.watts=Math.round(V.pow);
+  if(nS>=2)o.parciais=splitText(srows.filter(Boolean),rideHint);
+  const all=L.join('\n');
+  let dm=all.match(/(\d{1,2}) de ([a-zç]+)\.? de (\d{4})/i);
+  if(dm)o.data=`${dm[1]} ${plain(dm[2]).slice(0,3)} ${dm[3]}`;
+  else if(dm=all.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),\s*(\d{4})/i)){
     const en=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];o.data=`${dm[2]} ${MES[en.indexOf(dm[1].slice(0,3).toLowerCase())]} ${dm[3]}`;
-  }else if(dm=raw.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/))o.data=`${+dm[1]} ${MES[+dm[2]-1]||dm[2]} ${dm[3]}`;
-  const fam=[['trail',/trail/i],['ride',/\b(pedal|pedalada|ride|ciclismo|cycling|bike|mtb|gravel)\b/i],['cross',/crossfit|\bwod\b/i],['hybrid',/hyrox|hybrid/i]].filter(x=>x[1].test(raw)).map(x=>x[0]);
-  if(fam.length===1)o.sport=fam[0];else if(!fam.length&&/\b(corrida|run|running)\b/i.test(raw))o.sport='run';
+  }else if(dm=all.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/))o.data=`${+dm[1]} ${MES[+dm[2]-1]||dm[2]} ${dm[3]}`;
+  else if(/\bhoje\b|\btoday\b/i.test(all))o.data=fDate(new Date());
+  else if(/\bontem\b|\byesterday\b/i.test(all))o.data=fDate(new Date(Date.now()-864e5));
+  const fam=[['trail',/trail|trilha/i],['ride',/\b(pedal|pedalada|ride|ciclismo|cycling|bike|mtb|gravel|bicicleta)\b/i],['cross',/crossfit|\bwod\b|\bamrap\b|\bemom\b|\bmetcon\b/i],['hybrid',/hyrox|hybrid/i]].filter(x=>x[1].test(all)).map(x=>x[0]);
+  if(fam.length===1)o.sport=fam[0];
+  else if(!fam.length&&/\b(corrida|run|running)\b/i.test(all))o.sport='run';
+  else if(!fam.length&&V.speed&&!V.pace)o.sport='ride';
   return o;
 }
+
+/* monta o treino a partir dos campos */
+function build(f,sp,geo={}){
+  const v=k=>String(f[k]||'').trim();
+  const km=num(v('km')),sec=parseTime(v('tempo'));
+  const paceIn=parseTime(v('ritmo'));let pace=paceIn;
+  if(!pace&&km&&sec&&sp!=='hybrid')pace=sec/km;
+  let speed=num(v('vel'));if(!speed&&km&&sec)speed=km/(sec/3600);
+  const rows=parseSplits(v('parciais'),{ride:sp==='ride'});
+  const frac=Math.round(km%1*100)/100,allN=rows.length>0&&rows.every(r=>r.n);
+  const splits=rows.map((r,i,a)=>{
+    let n=allN?r.n:String(i+1);
+    if(!allN&&i===a.length-1&&frac>.05&&a.length===Math.ceil(km))n=fD(frac,1);
+    const len=n.includes(',')?num(n):1;
+    return {n,p:r.p,len:len>0&&len<=1?len:1};
+  });
+  const est=v('est').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s:–-]*(\d+:\d{2}(?::\d{2})?)\s*$/);return m?{name:m[1].trim()||'—',t:parseTime(m[2])}:{name:l,t:0}});
+  return {sport:sp,title:v('titulo')||SP[sp].t,date:v('data')||fDate(new Date()),note:v('nota'),km,sec,pace,paceIn,speed,
+    elev:num(v('elev')),cal:num(v('cal')),hr:num(v('fc')),hrmax:num(v('fcmax')),cad:num(v('cad')),watts:num(v('watts')),
+    res:v('res'),wod:v('wod').split('\n').map(l=>l.trim()).filter(Boolean),est,splits,
+    route:geo.route||null,prof:geo.prof||null,rimg:geo.rimg||null,rimgT:geo.rimgT||0};
+}
+
+/* avisos quando os números não batem entre si */
+function checks(d){
+  const w=[],S=SP[d.sport];
+  if(d.km&&d.sec&&S.rate==='pace'&&d.sport!=='hybrid'){
+    const calc=d.sec/d.km;
+    if(d.paceIn&&Math.abs(d.paceIn-calc)/calc>.04)w.push(`O ritmo (${fP(d.paceIn)} /km) não bate com tempo ÷ distância (${fP(calc)} /km). Um dos três números foi lido errado. Confira com o Strava.`);
+    else if(calc<110)w.push(`Tempo ou distância parece errado: dá um ritmo de ${fP(calc)} /km.`);
+    else if(calc>1800)w.push(`Tempo ou distância parece errado: dá um ritmo de ${fP(calc)} /km.`);
+  }
+  if(d.sport==='ride'&&d.speed>80)w.push(`A velocidade média ficou em ${fD(d.speed,1)} km/h. Confira o tempo e a distância.`);
+  if(d.splits.length>1&&d.km&&S.dist&&d.sport!=='hybrid'){
+    const n=d.splits.reduce((a,s)=>a+s.len,0);
+    if(Math.abs(n-d.km)>1.2)w.push(`Há ${d.splits.length} parciais, mas a distância é ${fD(d.km)} km. As parciais podem ser de outro treino.`);
+    else if(d.sec){const t=d.splits.reduce((a,s)=>a+s.p*s.len,0);if(Math.abs(t-d.sec)/d.sec>.12)w.push(`A soma das parciais (${fT(t)}) não bate com o tempo (${fT(d.sec)}). Confira se são deste treino.`)}
+  }
+  return w;
+}
+/*</pure>*/
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F={a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace',h:'Caveat, "Segoe Print", cursive'};
+const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all'};
+const GEO={route:null,prof:null,rimg:null,rimgT:0,rurl:''};
+const OUT={};
+let photo=null,timer=0,busy=false,again=false,isSample=true;
+const IDS=['titulo','data','nota','tempo','km','ritmo','vel','elev','watts','fc','fcmax','cal','cad','res','wod','est','parciais'];
+const COMMON=['titulo','data','nota'];
+const MAIN=['km','tempo','ritmo','vel','res'];
 
 /* ---------- GPX ---------- */
 function parseGPX(xml){
@@ -265,8 +419,9 @@ function parseGPX(xml){
   const R=6371000,r=Math.PI/180;
   const hav=(a,b)=>{const dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r;const x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
   const hasT=P.every(p=>isFinite(p.t)),hasE=P.some(p=>isFinite(p.e));
-  const cum=[0];let mov=0;
-  for(let i=1;i<P.length;i++){const d=hav(P[i-1],P[i]);cum.push(cum[i-1]+d);if(hasT){const dt=(P[i].t-P[i-1].t)/1000;if(dt>0&&d/dt>0.6)mov+=dt}}
+  /* tempo em movimento acumulado, para as parciais não contarem as paradas */
+  const cum=[0],mc=[0];let mov=0;
+  for(let i=1;i<P.length;i++){const d=hav(P[i-1],P[i]);cum.push(cum[i-1]+d);if(hasT){const dt=(P[i].t-P[i-1].t)/1000;if(dt>0&&d/dt>0.6)mov+=dt}mc.push(mov)}
   const dist=cum[cum.length-1];
   const E=P.map(p=>isFinite(p.e)?p.e:0),S=E.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-4);j<=Math.min(E.length-1,i+4);j++){a+=E[j];n++}return a/n});
   let gain=0;for(let i=1;i<S.length;i++)if(S[i]>S[i-1])gain+=S[i]-S[i-1];
@@ -275,10 +430,10 @@ function parseGPX(xml){
   if(/trail/.test(ty))o.sport='trail';else if(/cycl|ride|bik/.test(ty))o.sport='ride';else if(/run/.test(ty))o.sport='run';
   if(hasT){
     o.tempo=fT(mov);o.data=fDate(new Date(P[0].t));
-    const sp=[];let next=1000,last=P[0].t;
-    for(let i=1;i<P.length;i++){while(cum[i]>=next){const f=(next-cum[i-1])/((cum[i]-cum[i-1])||1),tt=P[i-1].t+f*(P[i].t-P[i-1].t);sp.push(fP((tt-last)/1000));last=tt;next+=1000}}
-    const rem=dist-(next-1000);if(rem>100)sp.push(fP((P[P.length-1].t-last)/1000/(rem/1000)));
-    if(sp.length>1)o.parciais=sp.join(', ');
+    const rows=[];let next=1000,last=0;
+    for(let i=1;i<P.length;i++){while(cum[i]>=next){const f=(next-cum[i-1])/((cum[i]-cum[i-1])||1),tt=mc[i-1]+f*(mc[i]-mc[i-1]);rows.push({n:String(rows.length+1),p:tt-last});last=tt;next+=1000}}
+    const rem=dist-(next-1000);if(rem>100)rows.push({n:fD(rem/1000,1),p:(mov-last)/(rem/1000)});
+    if(rows.length>1)o.parciais=splitText(rows.filter(x=>x.p>0),o.sport==='ride');
   }
   const avg=k=>{const v=P.map(p=>p[k]).filter(x=>isFinite(x)&&x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
   const hr=avg('hr');if(hr){o.fc=Math.round(hr);o.fcmax=Math.round(Math.max(...P.map(p=>p.hr).filter(isFinite)))}
@@ -293,18 +448,57 @@ function parseGPX(xml){
   return {o,route,prof};
 }
 
+/* ---------- rota a partir da figurinha transparente do Strava ---------- */
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function routeFromBlob(b){
+  const im=await createImageBitmap(b);
+  const k=Math.min(1,500/Math.max(im.width,im.height)),W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(im,0,0,W,H);
+  const p=c.getImageData(0,0,W,H).data,N=W*H,on=new Uint8Array(N);let clear=0;
+  for(let i=0;i<N;i++){const a=p[i*4+3];if(a<16)clear++;if(a>90)on[i]=1}
+  if(clear<N*.25)return null;/* sem transparência: é um print, não uma figurinha */
+  const lab=new Int32Array(N),comps=[],st=[];let id=0;
+  for(let i=0;i<N;i++){
+    if(!on[i]||lab[i])continue;id++;let n=0,x0=W,y0=H,x1=0,y1=0;st.push(i);lab[i]=id;
+    while(st.length){const j=st.pop(),x=j%W,y=(j-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=yy*W+xx;if(on[q]&&!lab[q]){lab[q]=id;st.push(q)}}}
+    comps.push({id,n,x0,y0,x1,y1});
+  }
+  /* a rota é uma linha comprida: caixa grande e pouco preenchida. Letras são pequenas ou cheias. */
+  const ok=comps.filter(o=>{const bw=o.x1-o.x0+1,bh=o.y1-o.y0+1;return Math.max(bw/W,bh/H)>=.25&&Math.min(bw/W,bh/H)>=.1&&o.n>=60&&o.n/(bw*bh)<.22})
+    .sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0));
+  const best=ok[0];if(!best)return null;
+  const fx0=Math.max(0,Math.floor((best.x0-1)/k)),fy0=Math.max(0,Math.floor((best.y0-1)/k)),fx1=Math.min(im.width-1,Math.ceil((best.x1+2)/k)),fy1=Math.min(im.height-1,Math.ceil((best.y1+2)/k));
+  const fw=fx1-fx0+1,fh=fy1-fy0+1,fc=document.createElement('canvas');fc.width=fw;fc.height=fh;const g=fc.getContext('2d');g.drawImage(im,-fx0,-fy0);
+  const id2=g.getImageData(0,0,fw,fh),q=id2.data;
+  const near=(X,Y)=>{const x=Math.floor((X+fx0)*k),y=Math.floor((Y+fy0)*k);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&lab[yy*W+xx]===best.id)return true}return false};
+  const runs=[];
+  for(let Y=0;Y<fh;Y++){let r=0;for(let X=0;X<fw;X++){const o=(Y*fw+X)*4;if(q[o+3]>40&&near(X,Y)){q[o]=q[o+1]=q[o+2]=255;if(q[o+3]>127)r++;else if(r){runs.push(r);r=0}}else{q[o+3]=0;if(r){runs.push(r);r=0}}}if(r)runs.push(r)}
+  g.putImageData(id2,0,0);
+  const vr=[];for(let X=0;X<fw;X++){let r=0;for(let Y=0;Y<fh;Y++){if(q[(Y*fw+X)*4+3]>127)r++;else if(r){vr.push(r);r=0}}if(r)vr.push(r)}
+  const med=a=>a.length?a.sort((x,y)=>x-y)[a.length>>1]:4;
+  const url=fc.toDataURL('image/png');
+  return {img:await loadImg(url),url,T:Math.max(1,Math.min(med(runs),med(vr)))};
+}
+
 /* ---------- exemplos ---------- */
 function genRoute(a,b,c){const r=[];for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,k=1+a*Math.sin(3*t)+b*Math.cos(5*t+1)+.05*Math.sin(9*t);r.push([-23.58+.013*c*k*Math.sin(t),-46.66+.018*c*k*Math.cos(t)*(1+.25*Math.sin(t))])}return r}
 function genProf(len,base,amp){const p=[];for(let i=0;i<=240;i++){const x=i/240;p.push([x*len,base+amp*(Math.sin(x*Math.PI)*.8+.12*Math.sin(x*19+1))+18*Math.sin(x*7)])}return p}
 const SAMPLE={
-  run:()=>({geo:[genRoute(.22,.09,1),genProf(12400,760,40)],f:{titulo:'Longão de domingo',km:'12,40',tempo:'1:02:34',elev:'86',fc:'156',cal:'812',cad:'172',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03, 4:55, 4:48, 4:50'}}),
+  run:()=>({geo:[genRoute(.22,.09,1),genProf(12400,760,40)],f:{titulo:'Longão de domingo',km:'12,40',tempo:'1:02:34',elev:'86',fc:'156',cal:'812',cad:'172',parciais:'1  5:12\n2  5:05\n3  5:01\n4  4:59\n5  5:04\n6  5:07\n7  4:58\n8  4:56\n9  5:01\n10  5:03\n11  4:55\n12  4:48\n0,4  4:50'}}),
   trail:()=>({geo:[genRoute(.3,.15,1.6),genProf(18600,900,700)],f:{titulo:'Subida do pico',km:'18,60',tempo:'2:41:10',elev:'1240',fc:'148',cal:'1520',parciais:'7:40, 8:55, 10:20, 11:05, 9:48, 8:10, 7:22, 6:58, 8:30, 9:45, 10:12, 9:02, 8:01, 7:15, 6:50, 6:40, 7:05, 7:30, 6:55'}}),
   ride:()=>({geo:[genRoute(.18,.2,4),genProf(84200,700,220)],f:{titulo:'Pedal de sábado',km:'84,20',tempo:'2:58:40',elev:'920',watts:'182',fc:'138',cal:'1980',cad:'86'}}),
   cross:()=>({geo:[null,null],f:{titulo:'Fran',tempo:'7:42',res:'For time · 21-15-9',wod:'Thruster 43 kg\nPull-up',fc:'168',fcmax:'189',cal:'210'}}),
   hybrid:()=>({geo:[null,null],f:{titulo:'Simulado hybrid',tempo:'1:18:24',km:'8,00',ritmo:'4:58',fc:'164',fcmax:'186',cal:'1150',est:'Run 1  4:40\nSkiErg 1000 m  4:25\nRun 2  4:52\nSled push 50 m  3:10\nRun 3  5:01\nSled pull 50 m  4:35\nRun 4  5:04\nBurpee broad jump 80 m  4:48\nRun 5  4:58\nRemo 1000 m  4:30\nRun 6  4:55\nFarmers carry 200 m  1:58\nRun 7  5:02\nSandbag lunges 100 m  4:44\nRun 8  4:46\nWall balls 100  6:21'}})
 };
-function blank(){IDS.forEach(k=>{$('#'+k).value=''});GEO.route=GEO.prof=null;OCRTXT=''}
-let OCRTXT='';
+function blank(){IDS.forEach(k=>{$('#'+k).value=''});Object.assign(GEO,{route:null,prof:null,rimg:null,rimgT:0,rurl:''})}
+const setGeo=g=>{
+  if(!g)return;
+  if(g.route){GEO.route=g.route;GEO.rimg=null;GEO.rurl='';GEO.rimgT=0}
+  if(g.prof)GEO.prof=g.prof;
+  if(g.rimg&&!GEO.route){GEO.rimg=g.rimg;GEO.rurl=g.rurl;GEO.rimgT=g.rimgT}
+};
+const realData=()=>{isSample=false;$('#sampleTag').hidden=true};
 function loadSample(sp){
   blank();const s=SAMPLE[sp]();[GEO.route,GEO.prof]=s.geo;
   fill({...s.f,data:fDate(new Date())});isSample=true;$('#sampleTag').hidden=false;
@@ -319,31 +513,24 @@ function setSport(sp,{sample=true}={}){
   $('#l-cad').textContent=sp==='ride'?'Cadência (rpm)':'Cadência (spm)';
   $('#l-elev').textContent=sp==='trail'?'Desnível positivo (m)':'Elevação (m)';
   $('#l-tempo').textContent=sp==='hybrid'?'Tempo total':sp==='cross'?'Tempo de treino':'Tempo em movimento';
-  $('#l-parciais').textContent=sp==='ride'?'Parciais (ritmo ou km/h de cada km)':'Parciais (ritmo de cada km)';
+  $('#l-parciais').textContent=sp==='ride'?'Parciais (km/h de cada km, um por linha)':'Parciais (um km por linha, ou separados por vírgula)';
   if(sample&&isSample)loadSample(sp);
 }
-/* novo treino: limpa tudo antes de preencher, para nada do treino anterior sobrar */
+/* Treino novo: se trouxer os números principais, limpa tudo antes, para nada do treino anterior sobrar.
+   Se trouxer só parciais ou só a rota, junta com o que já está preenchido. */
 function newAct(o,geo){
-  if(!o||!Object.keys(o).filter(k=>k!=='sport').length)return false;
-  blank();isSample=false;$('#sampleTag').hidden=true;
-  if(geo){GEO.route=geo.route;GEO.prof=geo.prof}
-  if(o.sport)setSport(o.sport,{sample:false});
+  o=o||{};
+  const main=MAIN.some(k=>o[k]!=null&&o[k]!=='');
+  const any=Object.keys(o).some(k=>k!=='sport')||(geo&&(geo.route||geo.rimg));
+  if(!any)return false;
+  if(main||isSample)blank();
+  realData();setGeo(geo);
+  if(o.sport&&o.sport!==O.sport)setSport(o.sport,{sample:false});
   fill(o);if(!$('#data').value)$('#data').value=fDate(new Date());
   later();return true;
 }
-
-function data(){
-  const v=id=>$('#'+id).value.trim(),sp=O.sport;
-  const km=num(v('km')),sec=parseTime(v('tempo'));
-  let pace=parseTime(v('ritmo'));if(!pace&&km&&sec&&sp!=='hybrid')pace=sec/km;
-  let speed=num(v('vel'));if(!speed&&km&&sec)speed=km/(sec/3600);
-  const tk=v('parciais').match(/\d{1,2}:\d{2}|\d+(?:[.,]\d+)?/g)||[],col=tk.filter(x=>x.includes(':'));
-  const ps=col.length?col.map(parseTime):sp==='ride'?tk.map(num).filter(x=>x>3&&x<90).map(x=>3600/x):[];
-  const frac=km%1;
-  const splits=ps.filter(p=>p>0).map((p,i,a)=>({n:i===a.length-1&&frac>.05&&a.length===Math.ceil(km)?fD(frac,1):String(i+1),p}));
-  const est=v('est').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s:–-]*(\d+:\d{2}(?::\d{2})?)\s*$/);return m?{name:m[1].trim()||'—',t:parseTime(m[2])}:{name:l,t:0}});
-  return {sport:sp,title:v('titulo')||SP[sp].t,date:v('data')||fDate(new Date()),note:v('nota'),km,sec,pace,speed,elev:num(v('elev')),cal:num(v('cal')),hr:num(v('fc')),hrmax:num(v('fcmax')),cad:num(v('cad')),watts:num(v('watts')),res:v('res'),wod:v('wod').split('\n').map(l=>l.trim()).filter(Boolean),est,splits,route:GEO.route,prof:GEO.prof};
-}
+const fields=()=>{const f={};IDS.forEach(k=>f[k]=$('#'+k).value);return f};
+const data=()=>build(fields(),O.sport,GEO);
 
 /* modelo de números por modalidade */
 function M(d){
@@ -366,7 +553,7 @@ function M(d){
   const hk=S.dist&&d.km&&sp!=='hybrid'?'dist':d.sec?'time':d.res?'res':'dist';
   const hero=hk==='dist'?{v:fD(d.km,d.km>=100?1:2),u:'QUILÔMETROS',s:'km'}:hk==='time'?{v:fT(d.sec),u:sp==='cross'?'TEMPO DE TREINO':'TEMPO TOTAL',s:''}:{v:d.res,u:'RESULTADO',s:''};
   const rest=stats.filter(x=>x[2]!==hk);
-  const k1=fD(d.km,1);
+  const k1=fD(d.km,d.km>=100?1:2);
   const phrase=({
     run:['CORRI',d.km&&`${k1} KM`,d.sec&&`EM ${fT(d.sec)}`],
     trail:[d.km&&`${k1} KM`,d.elev&&`+${fN(d.elev)} M`,'DE TRILHA'],
@@ -374,7 +561,7 @@ function M(d){
     cross:[d.title.toUpperCase(),d.res?d.res.toUpperCase():d.sec&&fT(d.sec),'FEITO'],
     hybrid:['HYBRID',d.sec&&fT(d.sec),'NO RELÓGIO']
   })[sp].filter(Boolean);
-  return {S,word:S.w,hero,stats,rest,rate,phrase,spd,splitFmt:p=>spd?fD(3600/p,1):fP(p)};
+  return {S,word:S.w,hero,stats,rest,rate,phrase,spd,unit:spd?'km/h':'/km',splitFmt:p=>spd?fD(3600/p,1):fP(p)};
 }
 
 /* ---------- desenho ---------- */
@@ -382,17 +569,22 @@ const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v
 const ink=()=>O.ink==='w'?'#ffffff':O.ink==='b'?'#111111':O.acc;
 const acc2=()=>O.ink==='a'?(lum(O.acc)>.4?'#111111':'#ffffff'):O.acc;
 const onAcc=()=>lum(O.acc)>.45?'#111111':'#ffffff';
+const onCol=c=>lum(c)>.45?'#111111':'#ffffff';
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*Math.max(0,Math.min(1,t))).toString(16).padStart(2,'0')).join('')};
 const LS=c=>'letterSpacing' in c;
 function T(c,str,x,y,{f=F.s,w=700,s=40,col=ink(),al='left',ls=0,a=1,it=false,stroke=0}={}){
-  str=String(str);c.font=`${it?'italic ':''}${w} ${s}px ${f}`;c.textAlign=al;c.textBaseline='alphabetic';c.globalAlpha=a;
+  str=String(str);if(window.RS_BAD&&/NaN|undefined|Infinity|null|\[object/.test(str))RS_BAD.push(str);
+  c.font=`${it?'italic ':''}${w} ${s}px ${f}`;c.textAlign=al;c.textBaseline='alphabetic';c.globalAlpha=a;
   if(LS(c))c.letterSpacing=ls+'px';
   if(stroke){c.strokeStyle=col;c.lineWidth=stroke;c.lineJoin='round';c.strokeText(str,x,y)}else{c.fillStyle=col;c.fillText(str,x,y)}
+  const wd=c.measureText(str).width;
   if(LS(c))c.letterSpacing='0px';c.globalAlpha=1;
-  return c.measureText(str).width;
+  return wd;
 }
 function fit(c,str,f,w,max,maxW,it=false){c.font=`${it?'italic ':''}${w} ${max}px ${f}`;const m=c.measureText(String(str)).width;return m>maxW?Math.floor(max*maxW/m):max}
 function ln(c,x0,y0,x1,y1,lw,col,a=1,dash){c.save();c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore()}
-function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2))):c.rect(x,y,w,h)}
 function proj(route,bw,bh){
   const la0=route.reduce((a,p)=>a+p[0],0)/route.length,k=Math.cos(la0*Math.PI/180);
   const P=route.map(([la,lo])=>[lo*k,-la]);let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
@@ -403,7 +595,48 @@ function proj(route,bw,bh){
 function path(c,pts,ox,oy,lw,col){c.save();c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(ox+x,oy+y):c.moveTo(ox+x,oy+y));c.stroke();c.restore()}
 function dot(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
 function wrap(c,text,maxW){const ws=String(text).split(/\s+/),L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
+function ringText(c,str,cx,cy,r){
+  const ch=[...str],len=ch.length,fs=Math.max(20,Math.min(50,2*Math.PI*r/len/.62));
+  c.font=`700 ${fs}px ${F.m}`;c.fillStyle=ink();c.textAlign='center';c.textBaseline='middle';
+  ch.forEach((x,i)=>{const a=-Math.PI/2+i/len*Math.PI*2;c.save();c.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(x,0,0);c.restore()});
+  c.textBaseline='alphabetic';
+}
+/* rota pintada na cor pedida: linha do GPX ou desenho tirado da figurinha */
+function tint(img,bw,bh,col,lw,T0){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,R=Math.ceil(lw/2)+2;
+  const s=Math.min(bw/iw,bh/ih),W=Math.max(1,Math.round(iw*s)),H=Math.max(1,Math.round(ih*s));
+  const o=document.createElement('canvas');o.width=W+2*R;o.height=H+2*R;const x=o.getContext('2d');
+  const k=Math.max(0,(lw-(T0||4)*s)/2);
+  x.drawImage(img,R,R,W,H);
+  if(k>.5)for(const rad of [k,k*.66,k*.33])for(let a=0;a<12;a++){const t=a/12*Math.PI*2;x.drawImage(img,R+Math.cos(t)*rad,R+Math.sin(t)*rad,W,H)}
+  x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,o.width,o.height);
+  return {cv:o,R,W,H};
+}
+const hasRoute=d=>!!(d.route&&d.route.length>1||d.rimg);
+function drawRoute(c,d,bx,by,bw,bh,{col=ink(),lw=12,vc=false}={}){
+  if(d.route&&d.route.length>1){
+    const p=proj(d.route,bw,bh),ox=bx+(bw-p.w)/2,oy=by+(vc?(bh-p.h)/2:0);
+    path(c,p.pts,ox,oy,lw,col);return {x:ox,y:oy,w:p.w,h:p.h,pts:p.pts.map(([x,y])=>[ox+x,oy+y])};
+  }
+  if(d.rimg){
+    const t=tint(d.rimg,bw,bh,col,lw,d.rimgT),ox=bx+(bw-t.W)/2,oy=by+(vc?(bh-t.H)/2:0);
+    c.drawImage(t.cv,ox-t.R,oy-t.R);return {x:ox,y:oy,w:t.W,h:t.H,pts:null};
+  }
+  return {x:bx,y:by,w:bw,h:0,pts:null};
+}
+function routeCum(route){
+  const R0=6371000,r=Math.PI/180,cum=[0];
+  for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;cum.push(cum[i-1]+2*R0*Math.asin(Math.sqrt(x)))}
+  return cum;
+}
+function statRow(c,st,y,x0=60,x1=1020){
+  const cw=(x1-x0)/Math.max(1,st.length);
+  st.forEach(([l,v],i)=>{const cx=x0+cw*i+cw/2;T(c,l,cx,y,{s:30,w:500,a:.8,al:'center'});T(c,v,cx,y+70,{s:fit(c,v,F.s,700,60,cw-24),w:700,al:'center'})});
+}
+const avgOf=d=>{if(d.pace)return d.pace;const l=d.splits.reduce((a,s)=>a+s.len,0);return d.splits.reduce((a,s)=>a+s.p*s.len,0)/(l||1)};
+const fDiff=(p,avg,spd)=>{if(spd){const v=3600/p-3600/avg;return Math.abs(v)<.05?'0,0':(v>0?'+':'−')+fD(Math.abs(v),1)}const s=Math.round(p-avg);return s===0?'0:00':(s<0?'−':'+')+fP(Math.abs(s))};
 const DIST=['run','trail','ride','hybrid'],SPL=['run','trail','ride'];
+const hasSpl=d=>d.splits.length>1;
 
 const TPL=[
 /* ----- números ----- */
@@ -439,11 +672,7 @@ const TPL=[
 {id:'selo',name:'Selo',cat:'num',draw(c,d,m){
   const cx=540,cy=500,R=420,h=m.hero;
   c.save();c.strokeStyle=ink();c.lineWidth=10;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.lineWidth=4;c.beginPath();c.arc(cx,cy,R-100,0,Math.PI*2);c.stroke();c.restore();
-  const str=`${d.title} • ${d.date} • ${m.word} • `.toUpperCase(),r=R-50,ch=[...str],len=ch.length;
-  const fs=Math.max(20,Math.min(50,2*Math.PI*r/len/.62));
-  c.font=`700 ${fs}px ${F.m}`;c.fillStyle=ink();c.textAlign='center';c.textBaseline='middle';
-  ch.forEach((x,i)=>{const a=-Math.PI/2+i/len*Math.PI*2;c.save();c.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(x,0,0);c.restore()});
-  c.textBaseline='alphabetic';
+  ringText(c,`${d.title} • ${d.date} • ${m.word} • `.toUpperCase(),cx,cy,R-50);
   if(m.rest[0])T(c,m.rest[0][1],cx,cy-150,{s:fit(c,m.rest[0][1],F.s,700,46,440),w:700,al:'center'});
   const s=fit(c,h.v,F.a,400,300,500);T(c,h.v,cx,cy+s*.42,{f:F.a,w:400,s,al:'center'});
   if(h.s)T(c,h.s.toUpperCase(),cx,cy+s*.42+115,{s:60,w:800,al:'center',col:acc2(),ls:6});
@@ -466,7 +695,7 @@ const TPL=[
 {id:'recibo',name:'Recibo',cat:'num',draw(c,d,m){
   const rows=m.stats.map(x=>[x[0].toUpperCase(),String(x[1]).toUpperCase()]);
   let list=[];
-  if(SPL.includes(d.sport))list=d.splits.slice(0,14).map(s=>[`KM ${s.n.padStart(2,'0')}`,m.splitFmt(s.p)]);
+  if(SPL.includes(d.sport))list=d.splits.slice(0,14).map(s=>[`KM ${s.n.padStart(2,'0')}`,`${m.splitFmt(s.p)} ${m.unit.toUpperCase()}`]);
   if(d.sport==='hybrid')list=d.est.slice(0,16).map(s=>[s.name.toUpperCase().slice(0,24),s.t?fT(s.t):'']);
   if(d.sport==='cross')list=d.wod.slice(0,12).map(s=>[s.toUpperCase().slice(0,32),'']);
   const x0=170,w=740,lh=46,h=60+50+44+44+40+rows.length*lh+40+(list.length?list.length*40+40:0)+90+50+130+60;
@@ -486,21 +715,94 @@ const TPL=[
   let seed=Math.round(d.km*1000+d.sec)||7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   c.fillStyle=K;for(let x=x0+90;x<x0+w-90;){const bw=2+Math.floor(rnd()*7);c.fillRect(x,y,bw,90);x+=bw+2+Math.floor(rnd()*6)}
 }},
-/* ----- mapa e gráficos ----- */
-{id:'rota',name:'Rota + stats',cat:'map',sp:DIST,need:d=>d.route,draw(c,d,m){
-  const p=proj(d.route,900,760),ox=(1080-p.w)/2,oy=60;
-  path(c,p.pts,ox,oy,12,ink());
-  const a=p.pts[0],b=p.pts[p.pts.length-1];dot(c,ox+a[0],oy+a[1],18,acc2());dot(c,ox+b[0],oy+b[1],12,ink());
-  const y=oy+p.h+110;
-  m.stats.slice(0,3).forEach(([l,v],i)=>{const x=200+i*340;T(c,l,x,y,{s:30,w:500,a:.8,al:'center'});T(c,v,x,y+70,{s:fit(c,v,F.s,700,62,320),w:700,al:'center'})});
+/* ----- rota ----- */
+{id:'rota',name:'Rota + stats',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  const r=drawRoute(c,d,90,60,900,760,{lw:12});
+  if(r.pts){const a=r.pts[0],b=r.pts[r.pts.length-1];dot(c,a[0],a[1],18,acc2());dot(c,b[0],b[1],12,ink())}
+  statRow(c,m.stats.slice(0,3),r.y+r.h+110);
 }},
-{id:'rotasolo',name:'Só a rota',cat:'map',sp:DIST,need:d=>d.route,draw(c,d,m){
-  const p=proj(d.route,860,900),ox=(1080-p.w)/2,oy=60;
-  path(c,p.pts,ox,oy,16,acc2());
-  T(c,d.km?`${fD(d.km)} km`:m.hero.v,540,oy+p.h+110,{s:58,w:800,al:'center'});
-  T(c,d.date,540,oy+p.h+170,{s:34,w:500,al:'center',a:.8});
+{id:'rotasolo',name:'Só a rota',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  const r=drawRoute(c,d,110,60,860,900,{col:acc2(),lw:16});
+  T(c,d.km?`${fD(d.km)} km`:m.hero.v,540,r.y+r.h+110,{s:58,w:800,al:'center'});
+  T(c,d.date,540,r.y+r.h+170,{s:34,w:500,al:'center',a:.8});
 }},
-{id:'altimetria',name:'Altimetria',cat:'map',sp:DIST,need:d=>d.prof&&d.prof.length>2,draw(c,d,m){
+{id:'neon',name:'Rota néon',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  c.save();c.shadowColor=O.acc;c.shadowBlur=42;c.shadowOffsetY=0;
+  const r=drawRoute(c,d,110,80,860,800,{col:O.acc,lw:20});drawRoute(c,d,110,80,860,800,{col:O.acc,lw:20});
+  c.shadowBlur=0;c.shadowColor='transparent';drawRoute(c,d,110,80,860,800,{col:'#ffffff',lw:6});c.restore();
+  const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s.toUpperCase():''}`,s=fit(c,hv,F.a,400,150,900),y=r.y+r.h+70+s;
+  c.save();c.shadowColor=O.acc;c.shadowBlur=30;c.shadowOffsetY=0;T(c,hv,540,y,{f:F.a,w:400,s,al:'center'});c.restore();
+  const sub=m.rest.slice(0,2).map(x=>x[1]).join('   ·   ');if(sub)T(c,sub,540,y+86,{s:fit(c,sub,F.s,700,48,900),w:700,al:'center'});
+}},
+{id:'poster',name:'Pôster da rota',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  const X=60,W=960;
+  T(c,m.word,X+50,140,{s:30,w:800,ls:4,col:acc2()});T(c,d.date.toUpperCase(),X+W-50,140,{s:30,w:600,al:'right',ls:2});
+  drawRoute(c,d,X+90,200,W-180,640,{lw:10,vc:true});
+  let y=200+640+130;
+  T(c,d.title,540,y,{f:F.r,w:400,s:fit(c,d.title,F.r,400,110,W-120,true),it:true,al:'center'});
+  y+=60;ln(c,X+50,y,X+W-50,y,3,ink(),.7);y+=70;
+  const st=m.stats.slice(0,3),cw=(W-100)/Math.max(1,st.length);
+  st.forEach(([l,v],i)=>{const cx=X+50+cw*i+cw/2;T(c,l.toUpperCase(),cx,y,{s:24,w:700,al:'center',a:.8,ls:2});T(c,v,cx,y+66,{s:fit(c,v,F.s,800,54,cw-24),w:800,al:'center'});if(i)ln(c,X+50+cw*i,y-30,X+50+cw*i,y+76,3,ink(),.5)});
+  y+=130;c.save();c.strokeStyle=ink();c.lineWidth=6;c.strokeRect(X,60,W,y-60);c.restore();
+}},
+{id:'rotaselo',name:'Rota no selo',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  const cx=540,cy=500,R=430;
+  c.save();c.strokeStyle=ink();c.lineWidth=8;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.lineWidth=3;c.beginPath();c.arc(cx,cy,R-90,0,Math.PI*2);c.stroke();c.restore();
+  const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s:''}`;
+  ringText(c,[hv,...m.rest.slice(0,2).map(x=>x[1]),d.date,''].join(' • ').toUpperCase(),cx,cy,R-45);
+  const s=440;drawRoute(c,d,cx-s/2,cy-s/2,s,s,{col:acc2(),lw:12,vc:true});
+  T(c,d.title,cx,cy+R+110,{s:fit(c,d.title,F.s,800,60,960),w:800,al:'center'});
+}},
+{id:'rotanum',name:'Rota sobre o número',cat:'rota',sp:DIST,need:hasRoute,why:'rota',draw(c,d,m){
+  const h=m.hero,s=fit(c,h.v,F.a,400,640,960),y0=50+s*.98;
+  T(c,h.v,540,y0,{f:F.a,w:400,s,al:'center',stroke:5,a:.75});
+  drawRoute(c,d,170,60+s*.08,740,s*.85,{col:acc2(),lw:14,vc:true});
+  T(c,h.u,540,y0+100,{s:54,w:800,al:'center',ls:6});
+  const sub=m.rest.slice(0,3).map(x=>x[1]).join('   ·   ');if(sub)T(c,sub,540,y0+180,{s:fit(c,sub,F.s,600,46,960),w:600,al:'center'});
+}},
+{id:'rotakm',name:'Marcos de km',cat:'rota',sp:DIST,need:d=>d.route&&d.route.length>1&&d.km>=1,why:'gpx',draw(c,d,m){
+  const r=drawRoute(c,d,110,80,860,860,{lw:10}),P=r.pts,cum=routeCum(d.route),tot=cum[cum.length-1]||1;
+  const K=Math.floor(d.km+1e-9),step=K>40?5:K>20?2:1,col=acc2(),tc=onCol(col);
+  dot(c,P[0][0],P[0][1],14,ink());
+  for(let k=step;k<=K;k+=step){
+    const tg=k/d.km*tot;let i=1;while(i<cum.length-1&&cum[i]<tg)i++;
+    const f=Math.max(0,Math.min(1,(tg-cum[i-1])/((cum[i]-cum[i-1])||1))),x=P[i-1][0]+(P[i][0]-P[i-1][0])*f,y=P[i-1][1]+(P[i][1]-P[i-1][1])*f;
+    dot(c,x,y,25,col);c.save();c.shadowColor='transparent';T(c,String(k),x,y+9,{s:k>9?22:26,w:800,al:'center',col:tc});c.restore();
+  }
+  statRow(c,m.stats.slice(0,3),r.y+r.h+120);
+}},
+{id:'rotaritmo',name:'Rota por ritmo',cat:'rota',sp:SPL,need:d=>d.route&&d.route.length>1&&hasSpl(d),why:'gpxparc',draw(c,d,m){
+  const p=proj(d.route,860,820),ox=(1080-p.w)/2,oy=80,cum=routeCum(d.route),tot=cum[cum.length-1]||1;
+  const sp=d.splits,tl=sp.reduce((a,s)=>a+s.len,0),ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps),cI=ink(),cA=acc2();
+  const E=[];sp.reduce((a,s)=>{E.push(a+s.len);return a+s.len},0);
+  const colOf=j=>mix(cI,cA,(mx-sp[j].p)/((mx-mn)||1));
+  c.save();c.lineWidth=13;c.lineCap='round';c.lineJoin='round';
+  let cur=-1;
+  for(let i=1;i<p.pts.length;i++){
+    const km=(cum[i-1]+cum[i])/2/tot*tl;let j=E.findIndex(e=>e>=km);if(j<0)j=sp.length-1;
+    if(j!==cur){if(cur>=0)c.stroke();c.strokeStyle=colOf(j);c.beginPath();c.moveTo(ox+p.pts[i-1][0],oy+p.pts[i-1][1]);cur=j}
+    c.lineTo(ox+p.pts[i][0],oy+p.pts[i][1]);
+  }
+  c.stroke();c.restore();
+  let y=oy+p.h+100;
+  const g=c.createLinearGradient(300,0,780,0);g.addColorStop(0,cI);g.addColorStop(1,cA);
+  rr(c,300,y-24,480,26,13);c.fillStyle=g;c.fill();
+  T(c,m.splitFmt(mx),280,y,{s:34,w:700,al:'right'});T(c,m.splitFmt(mn),800,y,{s:34,w:700,col:cA});
+  T(c,'mais lento',300,y+50,{s:26,w:500,a:.8});T(c,'mais rápido',780,y+50,{s:26,w:500,a:.8,al:'right'});
+  statRow(c,m.stats.slice(0,3),y+150);
+}},
+{id:'rotaparc',name:'Rota + parciais',cat:'rota',sp:SPL,need:d=>hasRoute(d)&&hasSpl(d),why:'rotaparc',draw(c,d,m){
+  const sp=d.splits.slice(0,24),n=sp.length,rh=Math.min(64,Math.floor(820/n)),fs=Math.round(rh*.56),ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps);
+  T(c,'KM',590,96,{s:24,w:700,a:.7,ls:2});T(c,m.spd?'KM/H':'RITMO',1020,96,{s:24,w:700,a:.7,ls:2,al:'right'});
+  let y=116;
+  sp.forEach(s=>{const b=s.p===mn,w=40+(mx-s.p)/((mx-mn)||1)*200;
+    T(c,s.n,590,y+rh*.66,{s:fs,w:600,a:.85});
+    rr(c,670,y+rh*.3,w,rh*.42,rh*.21);c.fillStyle=b?acc2():ink();c.globalAlpha=b?1:.8;c.fill();c.globalAlpha=1;
+    T(c,m.splitFmt(s.p),1020,y+rh*.66,{s:fs,w:800,al:'right',col:b?acc2():ink()});y+=rh});
+  const r=drawRoute(c,d,60,116,470,Math.max(y-116,420),{lw:10,vc:true});
+  statRow(c,m.stats.slice(0,3),Math.max(y,r.y+r.h)+100);
+}},
+{id:'altimetria',name:'Altimetria',cat:'rota',sp:DIST,need:d=>d.prof&&d.prof.length>2,why:'prof',draw(c,d,m){
   T(c,`${fD(d.km)} km`,60,110,{s:72,w:800});T(c,`+${fN(d.elev)} m`,1020,110,{s:72,w:800,al:'right',col:acc2()});
   T(c,'distância',60,160,{s:30,w:500,a:.75});T(c,d.sport==='trail'?'desnível positivo':'ganho de elevação',1020,160,{s:30,w:500,al:'right',a:.75});
   const pr=d.prof,d1=pr[pr.length-1][0]||1,es=pr.map(p=>p[1]),mn=Math.min(...es),mx=Math.max(...es),bx=60,by=220,bw=960,bh=d.sport==='trail'?420:300;
@@ -511,7 +813,8 @@ const TPL=[
   ln(c,bx,by+bh,bx+bw,by+bh,3,ink(),.8);
   T(c,`${fN(mx)} m máx`,60,by+bh+56,{s:28,w:500,a:.8});T(c,`${fN(mn)} m mín`,1020,by+bh+56,{s:28,w:500,al:'right',a:.8});
 }},
-{id:'parciais',name:'Parciais',cat:'map',sp:SPL,need:d=>d.splits.length>1,draw(c,d,m){
+/* ----- parciais ----- */
+{id:'parciais',name:'Barras de parciais',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
   const sp=d.splits.slice(0,26),n=sp.length,rh=n>16?48:64,fs=n>16?28:34;
   const ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps);
   T(c,'Parciais',60,100,{s:56,w:800});if(m.rate)T(c,`média ${m.rate}`,1020,100,{s:34,w:500,al:'right',a:.8});
@@ -521,17 +824,95 @@ const TPL=[
     T(c,m.splitFmt(s.p),170+w+22,y+rh*.62,{s:fs,w:700});
   });
 }},
-{id:'ritmo',name:'Curva de ritmo',cat:'map',sp:SPL,need:d=>d.splits.length>1,draw(c,d,m){
+{id:'tabela',name:'Tabela de parciais',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits.slice(0,30),n=sp.length,avg=avgOf(d),best=Math.min(...sp.map(s=>s.p));
+  const rh=n>22?44:n>14?54:66,fs=Math.round(rh*.55);
+  T(c,'Parciais',60,110,{s:64,w:800});
+  const sub=`média ${m.splitFmt(avg)} ${m.unit}`;T(c,sub,1020,110,{s:fit(c,sub,F.s,500,34,440),w:500,al:'right',a:.85});
+  let y=190;const hd={s:24,w:700,a:.7,ls:2};
+  T(c,'KM',60,y,hd);T(c,m.spd?'KM/H':'RITMO',360,y,{...hd,al:'right'});T(c,'VS. MÉDIA',1020,y,{...hd,al:'right'});
+  y+=22;ln(c,60,y,1020,y,3,ink(),.6);
+  const md=Math.max(...sp.map(s=>Math.abs(avg-s.p)))||1,cx=650,top=y;
+  sp.forEach(s=>{
+    const yb=y+rh*.66,fast=s.p<avg,isB=s.p===best,bw=(avg-s.p)/md*190;
+    T(c,s.n,60,yb,{s:fs,w:600,a:.85});
+    T(c,m.splitFmt(s.p),360,yb,{s:fs,w:800,al:'right',col:isB?acc2():ink()});
+    rr(c,bw>=0?cx:cx+bw,y+rh*.3,Math.max(4,Math.abs(bw)),rh*.42,rh*.12);c.fillStyle=fast?acc2():ink();c.globalAlpha=fast?1:.55;c.fill();c.globalAlpha=1;
+    T(c,fDiff(s.p,avg,m.spd),1020,yb,{s:Math.round(fs*.9),w:600,al:'right',a:.9});
+    y+=rh;
+  });
+  ln(c,cx,top+8,cx,y-8,2,ink(),.45);
+}},
+{id:'colunas',name:'Colunas',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits.slice(0,40),n=sp.length,v=sp.map(s=>3600/s.p),mx=Math.max(...v),mn=Math.min(...v),best=Math.min(...sp.map(s=>s.p));
+  T(c,m.spd?'Velocidade por km':'Ritmo por km',60,100,{s:56,w:800});
+  const bx=60,bw=960,by=230,bh=480,g=n>24?5:n>14?9:14,cw=(bw-g*(n-1))/n,step=Math.ceil(n/16);
+  let xB=540,yB=by;
+  sp.forEach((s,i)=>{const h=bh*(.3+.7*((3600/s.p-mn)/((mx-mn)||1))),x=bx+i*(cw+g),isB=s.p===best;
+    rr(c,x,by+bh-h,cw,h,Math.min(10,cw/2));c.fillStyle=isB?acc2():ink();c.globalAlpha=isB?1:.85;c.fill();c.globalAlpha=1;
+    if(isB){xB=x+cw/2;yB=by+bh-h}
+    if(i%step===0)T(c,s.n,x+cw/2,by+bh+44,{s:n>16?22:28,w:600,al:'center',a:.8});
+  });
+  T(c,m.splitFmt(best),Math.min(Math.max(xB,110),970),yB-22,{s:40,w:800,al:'center',col:acc2()});
+  T(c,`média ${m.splitFmt(avgOf(d))} ${m.unit}`,60,by+bh+116,{s:36,w:600});
+  if(d.km)T(c,`${fD(d.km)} km`,1020,by+bh+116,{s:36,w:600,al:'right'});
+}},
+{id:'placar',name:'Placar',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits.slice(0,24),n=sp.length,cols=n>12?4:3,G=16,tw=(960-(cols-1)*G)/cols,th=n>16?140:170,best=Math.min(...sp.map(s=>s.p));
+  T(c,'Parciais',60,100,{s:60,w:800});T(c,d.date,1020,100,{s:32,w:500,al:'right',a:.85});
+  sp.forEach((s,i)=>{const x=60+(i%cols)*(tw+G),y=140+Math.floor(i/cols)*(th+G),isB=s.p===best;
+    rr(c,x,y,tw,th,22);
+    if(isB){c.fillStyle=O.acc;c.fill()}else{c.strokeStyle=ink();c.lineWidth=4;c.stroke()}
+    const col=isB?onAcc():ink(),v=m.splitFmt(s.p);
+    T(c,`KM ${s.n}`,x+24,y+46,{s:26,w:700,col,a:.85,ls:1});
+    T(c,v,x+22,y+th-26,{f:F.a,w:400,s:fit(c,v,F.a,400,Math.round(th*.5),tw-44),col});
+  });
+}},
+{id:'metades',name:'Metades',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits,tot=sp.reduce((a,s)=>a+s.len,0),A=[0,0],B=[0,0];let acc=0;
+  sp.forEach(s=>{const h=acc+s.len/2<=tot/2?A:B;h[0]+=s.p*s.len;h[1]+=s.len;acc+=s.len});
+  if(!A[1]||!B[1])return;
+  const p1=A[0]/A[1],p2=B[0]/B[1],df=p2-p1,neg=df<-1,pos=df>1;
+  const verdict=neg?'SPLIT NEGATIVO':pos?'SPLIT POSITIVO':'RITMO CONSTANTE';
+  T(c,'1ª METADE',60,110,{s:30,w:700,a:.8,ls:3});T(c,'2ª METADE',1020,110,{s:30,w:700,a:.8,ls:3,al:'right'});
+  const v1=m.splitFmt(p1),v2=m.splitFmt(p2),s=Math.min(fit(c,v1,F.a,400,210,380),fit(c,v2,F.a,400,210,380)),yb=130+s;
+  T(c,v1,60,yb,{f:F.a,w:400,s,col:p1<p2-1?acc2():ink()});T(c,v2,1020,yb,{f:F.a,w:400,s,al:'right',col:p2<p1-1?acc2():ink()});
+  const ya=yb-s*.38;ln(c,470,ya,590,ya,7,ink());c.beginPath();c.moveTo(586,ya-20);c.lineTo(616,ya);c.lineTo(586,ya+20);c.closePath();c.fillStyle=ink();c.fill();
+  T(c,m.unit,60,yb+54,{s:32,w:500,a:.8});T(c,m.unit,1020,yb+54,{s:32,w:500,a:.8,al:'right'});
+  const vs=fit(c,verdict,F.a,400,150,960);let y=yb+90+vs;
+  T(c,verdict,540,y,{f:F.a,w:400,s:vs,al:'center',col:neg?acc2():ink(),stroke:neg?0:5});
+  const sub=neg||pos?`${fDiff(p2,p1,m.spd)} ${m.unit} na segunda metade`:'mesmo ritmo do começo ao fim';
+  T(c,sub,540,y+70,{s:fit(c,sub,F.s,600,44,960),w:600,al:'center'});
+}},
+{id:'melhorkm',name:'Melhor km',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits.slice(0,40),best=Math.min(...sp.map(s=>s.p)),bi=sp.findIndex(s=>s.p===best),b=sp[bi];
+  T(c,'MELHOR KM',60,100,{s:38,w:800,col:acc2(),ls:4});T(c,`KM ${b.n}`,1020,100,{s:38,w:800,al:'right'});
+  const v=m.splitFmt(best),s=fit(c,v,F.a,400,400,700),yb=120+s*.95,vw=T(c,v,52,yb,{f:F.a,w:400,s});
+  T(c,m.unit,52+vw+24,yb,{s:60,w:700,a:.85});
+  let y=yb+80;const sub=`o mais rápido de ${sp.length} · média ${m.splitFmt(avgOf(d))} ${m.unit}`;
+  T(c,sub,60,y,{s:fit(c,sub,F.s,500,38,960),w:500,a:.9});
+  y+=50;const bh=150,n=sp.length,g=n>24?4:8,cw=(960-g*(n-1))/n,v3=sp.map(q=>3600/q.p),mx=Math.max(...v3),mn=Math.min(...v3);
+  sp.forEach((q,i)=>{const h=bh*(.25+.75*((3600/q.p-mn)/((mx-mn)||1)));rr(c,60+i*(cw+g),y+bh-h,cw,h,Math.min(6,cw/2));c.fillStyle=i===bi?acc2():ink();c.globalAlpha=i===bi?1:.5;c.fill();c.globalAlpha=1});
+}},
+{id:'faixa',name:'Faixa de ritmo',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
+  const sp=d.splits.slice(0,50),ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps),tot=sp.reduce((a,s)=>a+s.len,0),cI=ink(),cA=acc2();
+  T(c,m.spd?'Velocidade km a km':'Ritmo km a km',60,100,{s:52,w:800});
+  const by=150,bh=200,G=sp.length>25?3:6,W=960-G*(sp.length-1),step=Math.ceil(sp.length/12);let x=60;
+  sp.forEach((s,i)=>{const w=W*s.len/tot;rr(c,x,by,w,bh,Math.min(10,w/2));c.fillStyle=mix(cI,cA,(mx-s.p)/((mx-mn)||1));c.fill();
+    if(i%step===0)T(c,s.n,x+w/2,by+bh+40,{s:24,w:600,al:'center',a:.8});x+=w+G});
+  statRow(c,[['Mais rápido',`${m.splitFmt(mn)} ${m.unit}`],['Média',`${m.splitFmt(avgOf(d))} ${m.unit}`],['Mais lento',`${m.splitFmt(mx)} ${m.unit}`]],by+bh+130);
+}},
+{id:'ritmo',name:'Curva de ritmo',cat:'parc',sp:SPL,need:hasSpl,why:'parc',draw(c,d,m){
   const sp=d.splits,ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps),bx=90,by=200,bw=900,bh=360;
   T(c,m.spd?'Velocidade por km':'Ritmo por km',60,100,{s:56,w:800});if(m.rate)T(c,`média ${m.rate}`,1020,100,{s:34,w:500,al:'right',a:.8});
   const X=i=>bx+i/((sp.length-1)||1)*bw,Y=p=>by+(p-mn)/((mx-mn)||1)*bh;
   ln(c,60,by+bh+40,1020,by+bh+40,3,ink(),.5);
   c.beginPath();ps.forEach((p,i)=>i?c.lineTo(X(i),Y(p)):c.moveTo(X(i),Y(p)));c.strokeStyle=ink();c.lineWidth=7;c.lineJoin='round';c.stroke();
   ps.forEach((p,i)=>{const best=p===mn;dot(c,X(i),Y(p),best?18:10,best?acc2():ink());if(sp.length<=16||i%2===0)T(c,sp[i].n,X(i),by+bh+88,{s:26,w:500,al:'center',a:.75})});
-  const bi=ps.indexOf(mn);T(c,m.splitFmt(mn),X(bi),Y(mn)-36,{s:36,w:800,al:'center',col:acc2()});
+  const bi=ps.indexOf(mn);T(c,m.splitFmt(mn),Math.min(Math.max(X(bi),80),1000),Y(mn)-36,{s:36,w:800,al:'center',col:acc2()});
 }},
 /* ----- da modalidade ----- */
-{id:'wod',name:'Quadro do WOD',cat:'sp',sp:['cross'],need:d=>d.wod.length||d.res,draw(c,d,m){
+{id:'wod',name:'Quadro do WOD',cat:'sp',sp:['cross'],need:d=>d.wod.length||d.res,why:'wod',draw(c,d,m){
   let y=130;
   T(c,'WOD',100,y,{s:40,w:800,col:acc2(),ls:4});T(c,d.date.toUpperCase(),980,y,{s:30,w:600,al:'right',a:.8});
   const tt=d.title.toUpperCase(),ts=fit(c,tt,F.a,400,170,880);y+=ts+20;T(c,tt,100,y,{f:F.a,w:400,s:ts});
@@ -542,12 +923,12 @@ const TPL=[
   st.forEach(([l,v],i)=>{const x=100+i*300;T(c,l,x,y,{s:28,w:500,a:.8});T(c,v,x,y+64,{s:fit(c,v,F.s,700,56,280),w:700})});
   y+=110;c.save();c.strokeStyle=ink();c.lineWidth=6;rr(c,50,50,980,y-50,40);c.stroke();c.restore();
 }},
-{id:'estacoes',name:'Estações',cat:'sp',sp:['hybrid'],need:d=>d.est.length,draw(c,d,m){
+{id:'estacoes',name:'Estações',cat:'sp',sp:['hybrid'],need:d=>d.est.length,why:'est',draw(c,d,m){
   T(c,m.word,60,90,{s:34,w:800,col:acc2(),ls:4});
   T(c,d.title,60,160,{s:fit(c,d.title,F.s,800,60,560),w:800});
   if(d.sec){const s=fit(c,fT(d.sec),F.a,400,130,400);T(c,fT(d.sec),1020,170,{f:F.a,w:400,s,al:'right'})}
   const es=d.est.slice(0,16),rh=es.length>10?62:76,fs=es.length>10?32:38;let y=230;
-  const best=Math.min(...es.filter(e=>!/^run\b|corrida/i.test(e.name)&&e.t).map(e=>e.t));
+  const ts=es.filter(e=>!/^run\b|corrida/i.test(e.name)&&e.t).map(e=>e.t),best=ts.length?Math.min(...ts):-1;
   es.forEach((e,i)=>{
     const run=/^run\b|corrida/i.test(e.name);
     ln(c,60,y,1020,y,2,ink(),.3);
@@ -590,7 +971,7 @@ const TPL=[
   T(c,`${m.word} · ${d.date.toUpperCase()}`,540,215,{s:28,w:600,al:'center',ls:3,a:.8});
   ln(c,440,260,640,260,3,ink(),.7);
   let y=350;m.stats.slice(0,7).forEach(([l,v])=>{
-    const lw=T(c,l,100,y,{f:F.r,w:400,s:56}),vw=T(c,v,980,y,{f:F.r,w:400,s:56,al:'right'});
+    const vs=fit(c,v,F.r,400,56,560),lw=T(c,l,100,y,{f:F.r,w:400,s:56}),vw=T(c,v,980,y,{f:F.r,w:400,s:vs,al:'right'});
     c.globalAlpha=.6;for(let x=100+lw+22;x<980-vw-22;x+=18)dot(c,x,y-8,3,ink());c.globalAlpha=1;y+=82});
 }},
 {id:'etiquetas',name:'Etiquetas',cat:'txt',draw(c,d,m){
@@ -598,10 +979,10 @@ const TPL=[
   let x=60,y=60;const H=96,G=18;
   items.forEach(([l,v,first])=>{
     c.font=`500 34px ${F.s}`;const lw=l?c.measureText(l).width:0;c.font=`800 40px ${F.s}`;const vw=v?c.measureText(v).width:0;
-    const w=36*2+lw+vw+(l&&v?14:0);if(x+w>1020){x=60;y+=H+G}
+    const w=Math.min(960,36*2+lw+vw+(l&&v?14:0));if(x+w>1020){x=60;y+=H+G}
     rr(c,x,y,w,H,H/2);
     if(first){c.fillStyle=O.acc;c.fill();T(c,l,x+36,y+H*.64,{s:34,w:800,col:onAcc(),ls:2})}
-    else{c.strokeStyle=ink();c.lineWidth=4;c.stroke();if(l)T(c,l,x+36,y+H*.64,{s:34,w:500,a:.8});if(v)T(c,v,x+36+lw+(l?14:0),y+H*.64,{s:40,w:800})}
+    else{c.strokeStyle=ink();c.lineWidth=4;c.stroke();if(l)T(c,l,x+36,y+H*.64,{s:34,w:500,a:.8});if(v)T(c,v,x+36+lw+(l?14:0),y+H*.64,{s:fit(c,v,F.s,800,40,w-72-lw-(l?14:0)),w:800})}
     x+=w+G;
   });
 }},
@@ -622,8 +1003,10 @@ const TPL=[
   const st=m.stats.slice(0,3).map(x=>x[1]).join('  ·  ');T(c,st,70,y,{s:fit(c,st,F.s,700,48,940),w:700});
 }},
 {id:'calendario',name:'Calendário',cat:'txt',draw(c,d,m){
-  const dm=d.date.match(/(\d{1,2})\s+([a-zç]+)\.?\s+(\d{4})/i),now=new Date();
-  const day=dm?dm[1]:String(now.getDate()),mon=(dm?dm[2]:MES[now.getMonth()]).toUpperCase(),yr=dm?dm[3]:String(now.getFullYear());
+  const now=new Date();let day=String(now.getDate()),mon=MES[now.getMonth()],yr=String(now.getFullYear()),dm;
+  if(dm=d.date.match(/(\d{1,2})\s+(?:de\s+)?([a-zçã]+)\.?\s+(?:de\s+)?(\d{4})/i)){day=dm[1];mon=plain(dm[2]).slice(0,3);yr=dm[3]}
+  else if(dm=d.date.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){day=String(+dm[1]);mon=MES[+dm[2]-1]||mon;yr=dm[3].length===2?'20'+dm[3]:dm[3]}
+  mon=mon.toUpperCase();
   const dw=T(c,day,56,440,{f:F.a,w:400,s:420});const x=56+dw+40;
   T(c,mon,x,250,{s:fit(c,mon,F.s,800,120,1020-x),w:800});T(c,yr,x,340,{s:70,w:500,a:.8});T(c,m.word,x,432,{s:fit(c,m.word,F.s,800,40,1020-x),w:800,col:acc2(),ls:4});
   ln(c,60,500,1020,500,4,ink(),.8);
@@ -639,27 +1022,29 @@ const TPL=[
 {id:'revista',name:'Revista',cat:'txt',draw(c,d,m){
   T(c,`${m.word} · ${d.date.toUpperCase()}`,60,90,{s:30,w:600,ls:3,a:.85});
   c.font=`italic 400 150px ${F.r}`;const L=wrap(c,d.title,960).slice(0,3);let y=90;
-  L.forEach(l=>{y+=140;T(c,l,56,y,{f:F.r,w:400,s:150,it:true})});
+  L.forEach(l=>{y+=140;T(c,l,56,y,{f:F.r,w:400,s:fit(c,l,F.r,400,150,960,true),it:true})});
   y+=40;ln(c,60,y,1020,y,3,ink(),.7);
   const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s:''}`,s=fit(c,hv,F.r,400,230,960);y+=s*.95;
   T(c,hv,52,y,{f:F.r,w:400,s});y+=90;
   const sub=m.rest.slice(0,2).map(x=>x[1]).join(' · ');if(sub)T(c,sub,60,y,{f:F.r,w:400,s:fit(c,sub,F.r,400,64,960,true),it:true,col:acc2()});
 }}
 ];
+const WHY={rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Preencha os movimentos ou o resultado',est:'Preencha as estações'};
 
 function trim(cv,p=28){
   const c=cv.getContext('2d'),w=cv.width,h=cv.height,a=new Uint32Array(c.getImageData(0,0,w,h).data.buffer);
   let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++){const r=y*w;for(let x=0;x<w;x++){if((a[r+x]>>>24)>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}}}
-  if(x1<0)return cv;
+  if(x1<0)return null;
   x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
   const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,-x0,-y0);return o;
 }
-function renderOne(t,d,m){
+function drawRaw(t,d,m){
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1900;const c=cv.getContext('2d');
   if(O.shadow&&lum(ink())>.5){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
-  t.draw(c,d,m);return trim(cv);
+  t.draw(c,d,m);return cv;
 }
+const renderOne=(t,d,m)=>trim(drawRaw(t,d,m));/* null quando o modelo não tem nada para mostrar */
 function place(w,h){
   let s=1;if(h>1920*.8)s=1920*.8/h;if(w*s>1000)s=1000/w;
   const W2=w*s,H2=h*s,x=(1080-W2)/2,y=O.pos==='top'?170:O.pos==='center'?(1920-H2)/2:1920-H2-230;
@@ -670,13 +1055,15 @@ const frameBg=()=>photo?`url("${photo.src}")`:lum(ink())>.5?'linear-gradient(165
 async function render(){
   if(busy){again=true;return}busy=true;
   $('#status').textContent='Gerando…';
-  const d=data(),m=M(d),g=$('#grid'),locked=[];g.innerHTML='';
+  const d=data(),m=M(d),g=$('#grid'),locked={};g.innerHTML='';
+  const w=checks(d);$('#warn').hidden=!w.length;$('#warn').textContent=w.join('\n');
   document.documentElement.style.setProperty('--fbg',frameBg());
   for(const t of TPL){
     if(t.sp&&!t.sp.includes(d.sport))continue;
     if(O.cat!=='all'&&t.cat!==O.cat)continue;
-    if(t.need&&!t.need(d)){locked.push(t.name);continue}
+    if(t.need&&!t.need(d)){(locked[t.why]=locked[t.why]||[]).push(t.name);continue}
     let cv;try{cv=renderOne(t,d,m)}catch(e){console.error(t.id,e);continue}
+    if(!cv)continue;
     OUT[t.id]=cv;
     const r=place(cv.width,cv.height),card=document.createElement('div');card.className='card';
     card.innerHTML=`<h3></h3><div class="frame"><img alt=""></div><div class="row"><button type="button" class="p" data-a="copy">Copiar</button><button type="button" data-a="png">Baixar PNG</button></div>${photo?'<div class="row"><button type="button" data-a="story">Story pronto</button></div>':''}`;
@@ -686,8 +1073,7 @@ async function render(){
     card.dataset.id=t.id;g.appendChild(card);
     await new Promise(res=>setTimeout(res));
   }
-  const why=d.sport==='cross'?'Preencha os movimentos ou o resultado para liberar':d.sport==='hybrid'?'Preencha as estações ou envie um GPX para liberar':'Envie um GPX ou um print das parciais para liberar';
-  $('#locked').textContent=locked.length?`${why}: ${locked.join(', ')}.`:'';
+  $('#locked').textContent=Object.entries(locked).map(([k,v])=>`${WHY[k]||'Faltam dados'}: ${v.join(', ')}.`).join('\n');
   $('#status').textContent=`${g.children.length} modelos de ${SP[d.sport].n.toLowerCase()} · PNG transparente`;
   busy=false;if(again){again=false;render()}
 }
@@ -725,7 +1111,7 @@ $('#grid').addEventListener('click',async e=>{
   }catch(err){toast(a==='copy'?'O navegador bloqueou a cópia. Segure a figurinha e escolha Copiar ou Salvar.':'Não deu para baixar aqui. Segure a figurinha e escolha Salvar imagem.')}
 });
 
-/* ---------- colar do Strava (imagem com OCR) ---------- */
+/* ---------- colar do Strava (imagem com leitura de texto) ---------- */
 const say=m=>{$('#ocr').textContent=m};
 let TW=null;
 const loadJS=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
@@ -745,24 +1131,53 @@ async function prep(b){
   if(sum/(p.length/4)<128)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];
   c.putImageData(id,0,0);return cv;
 }
+async function ocr(b,table){
+  const w=await worker();say('Lendo os números…');
+  await w.setParameters({tessedit_pageseg_mode:table?'6':'3'});
+  const {data:r}=await w.recognize(await prep(b));return r.text.trim();
+}
+const summary=o=>[o.km&&`${fD(o.km)} km`,o.tempo,o.ritmo&&`${o.ritmo} /km`,o.vel&&`${o.vel} km/h`,o.parciais&&`${o.parciais.split('\n').length} parciais`].filter(Boolean).join(' · ');
 async function readImage(b){
   try{
-    const w=await worker();say('Lendo os números…');
-    const {data:r}=await w.recognize(await prep(b));
-    const txt=r.text.trim();
-    if(newAct(parseText(txt))){$('#raw').value=txt;say(`Pronto: treino de ${SP[O.sport].n.toLowerCase()}. Se a modalidade estiver errada, toque na certa lá em cima.`);toast('Treino lido.')}
-    else{$('#raw').value=txt;say('Não encontrei os números nessa imagem. Tente um print da tela do treino ou digite os dados.')}
+    const [txt,rt]=await Promise.all([ocr(b,false),routeFromBlob(b).catch(()=>null)]);
+    $('#raw').value=txt;
+    const o=parseText(txt),geo=rt?{rimg:rt.img,rimgT:rt.T,rurl:rt.url}:null;
+    if(newAct(o,geo)){
+      const s=[summary(o),rt&&'rota'].filter(Boolean).join(' · ');
+      say(`Lido: ${s||'só a rota'}. Treino de ${SP[O.sport].n.toLowerCase()}; se a modalidade estiver errada, toque na certa lá em cima. Confira os números abaixo.`);toast('Treino lido.');
+    }else say('Não encontrei os números nessa imagem. Tente um print da tela do treino ou digite os dados.');
   }catch(err){console.error(err);say('Não consegui ler a imagem. Confira a internet e tente de novo.')}
 }
-function readText(t){$('#raw').value=t;if(newAct(parseText(t)))say('Pronto. Confira os dados abaixo.');else say('Não encontrei números nesse texto.')}
+function readText(t){
+  $('#raw').value=t;
+  if(newAct(parseText(t)))say('Pronto. Confira os dados abaixo.');
+  else if(/strava\.(app\.link|com)/i.test(t))say('Isso é um link do Strava. A página não consegue abrir o treino pelo link. No Strava, use Compartilhar e Copiar a figurinha, ou mande um print.');
+  else say('Não encontrei números nesse texto.');
+}
+/* parciais: só mexe no campo de parciais */
+function applySplits(rows){
+  if(rows.length<2)return false;
+  if(isSample){blank();$('#data').value=fDate(new Date())}
+  realData();$('#parciais').value=splitText(rows,O.sport==='ride');later();
+  say(`${rows.length} parciais lidas. Os outros números do treino não mudaram.`);toast('Parciais lidas.');return true;
+}
+async function readSplitImage(b){
+  try{
+    const txt=await ocr(b,true),ride=O.sport==='ride';
+    let rows=parseSplits(txt,{ride,strict:true});if(rows.length<2)rows=parseSplits(txt,{ride});
+    if(!applySplits(rows)){$('#raw').value=txt;say('Não encontrei as parciais nesse print. Use o print da lista de parciais do Strava ou digite um km por linha.')}
+  }catch(err){console.error(err);say('Não consegui ler a imagem. Confira a internet e tente de novo.')}
+}
+async function clip(){const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t)return{img:await it.getType(t)}}for(const it of items)if(it.types.includes('text/plain'))return{txt:await (await it.getType('text/plain')).text()};return{}}
 $('#pasteBtn').addEventListener('click',async()=>{
   worker().catch(()=>{});
-  try{
-    const items=await navigator.clipboard.read();
-    for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t)return readImage(await it.getType(t))}
-    for(const it of items){if(it.types.includes('text/plain'))return readText(await (await it.getType('text/plain')).text())}
-    say('A área de transferência está vazia. No Strava, toque em Compartilhar e depois em Copiar.');
-  }catch(err){say('O navegador não liberou a leitura. Segure a área tracejada e escolha Colar.');$('#pz').focus()}
+  try{const r=await clip();if(r.img)return readImage(r.img);if(r.txt)return readText(r.txt);say('A área de transferência está vazia. No Strava, toque em Compartilhar e depois em Copiar.')}
+  catch(err){say('O navegador não liberou a leitura. Segure a área tracejada e escolha Colar.');$('#pz').focus()}
+});
+$('#splitBtn').addEventListener('click',async()=>{
+  worker().catch(()=>{});
+  try{const r=await clip();if(r.img)return readSplitImage(r.img);if(r.txt){if(!applySplits(parseSplits(r.txt,{ride:O.sport==='ride'})))say('Não encontrei parciais no texto copiado.');return}say('A área de transferência está vazia. Copie o print das parciais ou use o botão Print das parciais.')}
+  catch(err){say('O navegador não liberou a leitura. Use o botão Print das parciais.')}
 });
 const PZ='Se o botão não funcionar, segure aqui e escolha Colar.';
 $('#pz').addEventListener('paste',e=>{
@@ -773,20 +1188,24 @@ $('#pz').addEventListener('paste',e=>{
 });
 $('#pz').addEventListener('input',()=>{$('#pz').textContent=PZ});
 $('#shot').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f);e.target.value=''});
+$('#splitShot').addEventListener('change',e=>{const f=e.target.files[0];if(f)readSplitImage(f);e.target.value=''});
 
 /* ---------- entradas ---------- */
-const save=()=>{try{const o={};IDS.forEach(k=>o[k]=$('#'+k).value);localStorage.setItem('rs-v2',JSON.stringify({f:o,O,sample:isSample}))}catch(_){}};
-$('#raw').addEventListener('change',()=>{const t=$('#raw').value;if(t.trim())newAct(parseText(t))});
-IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{if(isSample){isSample=false;$('#sampleTag').hidden=true;if(!['km','tempo','ritmo'].includes(k)){}}later()}));
+const save=()=>{try{localStorage.setItem('rs-v3',JSON.stringify({f:fields(),O,sample:isSample,geo:isSample?null:{route:GEO.route,prof:GEO.prof,rurl:GEO.rurl,rimgT:GEO.rimgT}}))}catch(_){}};
+$('#raw').addEventListener('change',()=>{const t=$('#raw').value;if(t.trim())readText(t)});
+IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{if(isSample)realData();later()}));
 $('#km').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
 $('#tempo').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
-$('#clear').addEventListener('click',()=>{blank();isSample=false;$('#sampleTag').hidden=true;$('#raw').value='';say('');$('#data').value=fDate(new Date());later()});
+$('#clear').addEventListener('click',()=>{blank();realData();$('#raw').value='';say('');$('#data').value=fDate(new Date());later()});
 $('#gpx').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const g=parseGPX(await f.text());
-    if(isSample)newAct(g.o,g);else{GEO.route=g.route;GEO.prof=g.prof;if(g.o.sport)setSport(g.o.sport,{sample:false});$('#ritmo').value='';$('#vel').value='';fill(g.o);later()}
-    toast('GPX lido: rota, altimetria e parciais prontas.');
+    const g=parseGPX(await f.text()),km=num($('#km').value);
+    /* mesmo treino já colado do Strava: mantém os números do Strava e só completa o que falta */
+    const same=!isSample&&km&&Math.abs(km-g.o.km)/km<.1;
+    if(!same)newAct(g.o,g);
+    else{GEO.route=g.route;GEO.prof=g.prof;GEO.rimg=null;GEO.rurl='';if(g.o.sport&&g.o.sport!==O.sport)setSport(g.o.sport,{sample:false});for(const k in g.o)if(IDS.includes(k)&&!$('#'+k).value.trim())fill({[k]:g.o[k]});later()}
+    toast(same?'GPX lido: rota e altimetria adicionadas. Os números do Strava foram mantidos.':'GPX lido: rota, altimetria e parciais prontas.');
   }catch(err){toast('Não consegui ler esse GPX.')}
   e.target.value='';
 });
@@ -802,19 +1221,22 @@ $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
 
 /* ---------- início ---------- */
-let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v2')||'null')}catch(_){}
+window.RS={TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
+if(saved&&saved.O)Object.assign(O,saved.O);
+if(!SP[O.sport])O.sport='run';
+if(!['all','num','txt','rota','parc','sp'].includes(O.cat))O.cat='all';
 if(saved&&saved.f&&!saved.sample){
-  Object.assign(O,saved.O||{});isSample=false;setSport(O.sport,{sample:false});
+  isSample=false;setSport(O.sport,{sample:false});
   IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});$('#sampleTag').hidden=true;
-}else{
-  if(saved&&saved.O)Object.assign(O,saved.O);
-  setSport(O.sport,{sample:false});loadSample(O.sport);
-}
+  const g=saved.geo||{};GEO.route=g.route||null;GEO.prof=g.prof||null;
+  if(g.rurl)loadImg(g.rurl).then(im=>{GEO.rimg=im;GEO.rurl=g.rurl;GEO.rimgT=g.rimgT||4;render()}).catch(()=>{});
+}else{setSport(O.sport,{sample:false});loadSample(O.sport)}
 $('#acc').value=O.acc;$('#shadow').checked=O.shadow;$('#pos').value=O.pos;
 $$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.ink));
 $$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.cat));
 const fonts=['400 100px Anton','600 100px Caveat','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
-Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(render);
+window.RS.ready=Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(render);
 }
 </script>
 </body>

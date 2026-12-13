@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- Teste de desenho: abre a página num iframe, desenha todos os modelos com vários treinos
+     e confere erros, texto saindo da borda, figurinha vazia e "NaN"/"undefined" no texto.
+     Abrir por um servidor local: http://localhost:8787/tests/render.html (?sheet=run mostra as figurinhas) -->
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste de desenho</title>
+<style>body{background:#3a4348;color:#fff;font:14px system-ui;margin:10px}pre{white-space:pre-wrap}#sheet{display:flex;flex-wrap:wrap;gap:8px}
+#sheet figure{margin:0;width:260px}#sheet img{width:260px;background:#55626a;display:block}#sheet figcaption{font-size:12px}iframe{width:1100px;height:300px;opacity:.2}</style></head>
+<body><pre id="out">rodando…</pre><div id="sheet"></div>
+<iframe id="f" src="../index.html"></iframe>
+<script>
+window.onerror=(m,s,l)=>{out.textContent+="\nERRO "+m+" "+l};
+const q=new URLSearchParams(location.search),SHEET=q.get('sheet'),INK=q.get('ink')||'w';
+f.onload=async()=>{
+  const w=f.contentWindow,RS=w.RS;if(!RS){out.textContent="sem RS";return}out.textContent="esperando fontes";await RS.ready;out.textContent="desenhando";
+  RS.O.ink=INK;RS.O.shadow=true;
+  const res={errors:[],edge:[],empty:[],bad:[],count:0};
+  const S=k=>{const s=RS.SAMPLE[k]();return {f:s.f,geo:{route:s.geo[0],prof:s.geo[1]}}};
+  /* figurinha sintética com rota + texto, para testar a leitura da rota */
+  const st=document.createElement('canvas');st.width=1080;st.height=1300;const c=st.getContext('2d');
+  c.strokeStyle='#fc5200';c.lineWidth=9;c.lineJoin=c.lineCap='round';c.beginPath();
+  for(let i=0;i<=300;i++){const t=i/300*Math.PI*2,x=540+330*Math.sin(t)*(1+.2*Math.sin(3*t)),y=430+300*Math.cos(t)*(1+.15*Math.cos(5*t));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  c.fillStyle='#fff';c.font='700 90px Arial';c.textAlign='center';c.fillText('10,02 km   5:13 /km',540,940);c.font='700 60px Arial';c.fillText('Distância  Ritmo  Tempo',540,1060);c.fillText('STRAVA',540,1200);
+  out.textContent="blob";const blob=await new Promise(r=>st.toBlob(r));out.textContent="rota";
+  const rt=await RS.routeFromBlob(blob);
+  out.textContent="rota ok";res.routeFromSticker=rt?{w:rt.img.width,h:rt.img.height,T:rt.T}:null;
+  const nostk=document.createElement('canvas');nostk.width=800;nostk.height=400;const c2=nostk.getContext('2d');c2.fillStyle='#fff';c2.font='700 200px Anton, Arial';c2.fillText('10,02',40,260);
+  res.routeFromNumbersOnly=await RS.routeFromBlob(await new Promise(r=>nostk.toBlob(r)));
+  const run=S('run');
+  const scen={
+    run:['run',run.f,run.geo],
+    trail:['trail',S('trail').f,S('trail').geo],
+    ride:['ride',{...S('ride').f,parciais:'1 32,5\n2 31,0\n3 29,8\n4 33,1\n5 30,4\n6 28,7\n7 31,9'},S('ride').geo],
+    cross:['cross',S('cross').f,{}],
+    hybrid:['hybrid',S('hybrid').f,{}],
+    figurinha:['run',{km:'10,02',tempo:'52:13',ritmo:'5:13',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03'},{rimg:rt&&rt.img,rimgT:rt&&rt.T}],
+    maratona:['run',{titulo:'Maratona de São Paulo com um título bem comprido para testar',km:'42,20',tempo:'3:45:12',fc:'161',cal:'2950',elev:'210',cad:'176',parciais:Array.from({length:43},(_,i)=>`${i+1}  ${5+(i>30?1:0)}:${String(10+(i*7)%40).padStart(2,'0')}`).join('\n').replace(/43  (\S+)$/,'0,2  $1')},{route:run.geo.route,prof:run.geo.prof}],
+    lento:['trail',{km:'7,3',tempo:'1:31:40',elev:'980',parciais:'11:20, 14:05, 16:40, 18:12, 13:30, 9:58, 8:41, 9:10'},{}],
+    minimo:['run',{km:'5'},{}],
+    sotempo:['cross',{tempo:'12:00'},{}],
+    vazio:['run',{},{}],
+    pedal150:['ride',{km:'152,4',tempo:'5:32:10',watts:'201',parciais:Array.from({length:30},(_,i)=>(26+i%7).toFixed(1).replace('.',',')).join('\n')},{route:S('ride').geo.route}]
+  };
+  for(const [name,[sp,fl,geo]] of Object.entries(scen)){
+    const d=RS.build(fl,sp,geo),m=RS.M(d);
+    if(SHEET&&SHEET!==name)continue;
+    for(const t of RS.TPL){
+      if(t.sp&&!t.sp.includes(sp))continue;
+      if(t.need&&!t.need(d))continue;
+      w.RS_BAD=[];res.count++;
+      let cv;try{cv=RS.drawRaw(t,d,m)}catch(e){res.errors.push(`${name}/${t.id}: ${e.message}`);continue}
+      if(w.RS_BAD.length)res.bad.push(`${name}/${t.id}: ${w.RS_BAD.join(' | ')}`);
+      const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+      const a=(x0,y0,ww,hh)=>{const p=x.getImageData(x0,y0,ww,hh).data;let n=0;for(let i=3;i<p.length;i+=4)if(p[i]>60)n++;return n};
+      const L=a(0,0,4,H),R=a(W-4,0,4,H),B=a(0,H-4,W,4),Tp=a(0,0,W,4);
+      if(L+R+B+Tp>20)res.edge.push(`${name}/${t.id}: esq ${L} dir ${R} topo ${Tp} base ${B}`);
+      if(a(0,0,W,H)<200)res.empty.push(`${name}/${t.id}`);
+      if(SHEET){const tr=RS.renderOne(t,d,m);if(!tr)continue;fig=document.createElement('figure');fig.innerHTML=`<img src="${tr.toDataURL()}"><figcaption>${t.name}</figcaption>`;sheet.appendChild(fig)}
+    }
+  }
+  out.textContent=JSON.stringify(res,null,1);document.title='pronto';
+};
+</script></body></html>
