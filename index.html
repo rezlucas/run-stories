@@ -217,10 +217,13 @@ function parseText(raw){
   const lines=raw.replace(/\r/g,'').split('\n').map(s=>s.replace(/\t/g,'  ').trim()).filter(Boolean);
   const L=[];
   for(const l of lines){if(L.length&&/^(\/\s*km|km|m|bpm|ppm|spm|rpm|kcal|cal|w|km\/h)$/i.test(l))L[L.length-1]+=' '+l;else L.push(l)}
+  const isLab=l=>!!l&&Object.values(LB).some(r=>r.test(l)),hasV=l=>!!l&&/\d/.test(l)&&!isLab(l);
+  let bef=0,aft=0;L.forEach((l,i)=>{if(isLab(l)&&!/\d/.test(l)){if(hasV(L[i-1]))bef++;if(hasV(L[i+1]))aft++}});
   const find=(lab,val,bad,skip)=>{
     for(let i=0;i<L.length;i++){
       if(!lab.test(L[i])||(skip&&skip.test(L[i])))continue;
-      for(const c of [L[i].replace(lab,''),L[i-1],L[i+1]]){
+      for(const c of aft>bef?[L[i].replace(lab,''),L[i+1],L[i-1]]:[L[i].replace(lab,''),L[i-1],L[i+1]]){
+        if(c!==L[i].replace(lab,'')&&isLab(c))continue;
         if(!c)continue;if(bad&&bad.test(c))continue;
         const m=c.match(val);if(m)return m[1];
       }
