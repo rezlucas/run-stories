@@ -24,7 +24,7 @@ h2:first-child{margin-top:0}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 4px}
 textarea,input[type=text],select{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{resize:vertical}
-#raw{min-height:130px}
+#raw{min-height:90px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .f .w{grid-column:1/-1}
@@ -33,6 +33,9 @@ textarea{resize:vertical}
 .file label{margin:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);cursor:pointer;font-weight:700}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 .file label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.big{width:100%;min-height:58px;font-size:19px;background:var(--acc);border-color:var(--acc);color:#141414}
+.pz{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);min-height:56px;margin-top:10px;font-size:15px;-webkit-user-select:text;user-select:text}
+#ocr:empty{display:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1}
 button{font:700 15px "Inter Tight",sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
@@ -70,7 +73,12 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <main>
 <aside>
 <h2>1. Sua atividade</h2>
-<label for="raw">Texto copiado do Strava</label>
+<button type="button" class="big" id="pasteBtn">Colar do Strava</button>
+<p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Um print da tela da atividade também serve.</p>
+<div class="row file"><label>Escolher print ou imagem<input type="file" id="shot" accept="image/*"></label></div>
+<div id="pz" class="pz" contenteditable="true" role="textbox" aria-label="Área para colar">Se o botão não funcionar, segure aqui e escolha Colar.</div>
+<p class="hint" id="ocr" aria-live="polite"></p>
+<label for="raw" style="margin-top:14px">Texto lido ou colado</label>
 <textarea id="raw" placeholder="No strava.com, abra a atividade, aperte Ctrl+A e Ctrl+C e cole aqui. Também serve texto digitado, como: 10,02 km  52:13  5:13 /km"></textarea>
 <p class="hint">A leitura é automática. Confira os campos abaixo e corrija o que precisar.</p>
 <div class="row file">
@@ -116,7 +124,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <div class="how">
 <div><h3>No iPhone</h3><ol><li>Toque em <b>Copiar</b> no modelo.</li><li>Abra o story no Instagram com a sua foto.</li><li>Aparece "Adicionar figurinha": toque nele, ou segure a tela e escolha Colar.</li></ol></div>
 <div><h3>No Android</h3><p>Toque em <b>Baixar PNG</b>. No story, use o ícone de figurinha, escolha a opção de foto e selecione o PNG. Outra opção é baixar o <b>Story pronto</b> já com a sua foto.</p></div>
-<div><h3>Do Strava para cá</h3><p>Pelo site, abra a atividade, aperte Ctrl+A e Ctrl+C e cole aqui. O GPX fica no menu "…" da atividade, em Exportar GPX. A lista de parciais (km, ritmo, elevação) também pode ser colada.</p></div>
+<div><h3>Do Strava para cá</h3><p>No celular, toque em Compartilhar e depois em Copiar no app do Strava, e então em <b>Colar do Strava</b> aqui. Pelo site, abra a atividade, aperte Ctrl+A e Ctrl+C e cole aqui. O GPX fica no menu "…" da atividade, em Exportar GPX. A lista de parciais (km, ritmo, elevação) também pode ser colada.</p></div>
 </div>
 </section>
 </main>
@@ -144,7 +152,7 @@ function parseTime(str){
   str=String(str||'').trim();if(!str)return 0;
   let m=str.match(/(\d+):(\d{2})(?::(\d{2}))?/);
   if(m)return m[3]!==undefined?+m[1]*3600+ +m[2]*60+ +m[3]:+m[1]*60+ +m[2];
-  const h=str.match(/(\d+)\s*h/i),mi=str.match(/(\d+)\s*m(?:in)?\b/i),se=str.match(/(\d+)\s*s\b/i);
+  const h=str.match(/(\d+)\s*h/i),mi=str.match(/(\d+)\s*m(?:in)?(?![a-z])/i),se=str.match(/(\d+)\s*s\b/i);
   return (h?+h[1]*3600:0)+(mi?+mi[1]*60:0)+(se?+se[1]:0);
 }
 
@@ -152,7 +160,7 @@ function parseTime(str){
 const RX={
   dist:/(\d+(?:[.,]\d+)?)\s*km\b(?!\s*\/\s*h)/i,
   pace:/(\d{1,2}:\d{2})\s*\/\s*km/i,
-  time:/(\d+:\d{2}(?::\d{2})?|\d+\s*h(?:\s*\d+\s*m(?:in)?)?(?:\s*\d+\s*s)?|\d+\s*m(?:in)?\s*\d+\s*s)/i,
+  time:/(\d+:\d{2}(?::\d{2})?|\d+\s*h(?:\s*\d+\s*m(?:in)?)?(?:\s*\d+\s*s)?|\d+\s*m(?:in)?\s*\d+\s*s|\d+\s*min\b)/i,
   elev:/(\d[\d.,]*)\s*m\b/i,
   n:/(\d[\d.,]*)/,
   hr:/(\d{2,3})/
@@ -184,7 +192,7 @@ function parseText(raw){
   };
   const o={};
   const d=find(LB.dist,RX.dist)||find(LB.dist,RX.n)||(raw.match(RX.dist)||[])[1];if(d)o.km=num(d);
-  const t=find(LB.mov,RX.time,/\/\s*km/)||find(LB.tim,RX.time,/\/\s*km/)||find(LB.ela,RX.time,/\/\s*km/)||(raw.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/\s*km)/i)||[])[1];if(t)o.tempo=t;
+  const t=find(LB.mov,RX.time,/\/\s*km/)||find(LB.tim,RX.time,/\/\s*km/)||find(LB.ela,RX.time,/\/\s*km/)||(raw.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/\s*km)/i)||[])[1]||(raw.match(/\b(\d+\s*h\s*\d+\s*m(?:in)?|\d+\s*m(?:in)?\s*\d+\s*s)\b/i)||[])[1];if(t)o.tempo=fT(parseTime(t));
   const p=find(LB.pace,RX.pace)||(raw.match(RX.pace)||[])[1];if(p)o.ritmo=p;
   const e=find(LB.elev,RX.elev);if(e)o.elev=num(e);
   const c=find(LB.cal,RX.n);if(c)o.cal=num(c);
@@ -487,7 +495,56 @@ $('#grid').addEventListener('click',async e=>{
 
 /* ---------- entradas ---------- */
 const save=()=>{try{const o={};IDS.forEach(k=>o[k]=$('#'+k).value);localStorage.setItem('rs-v1',JSON.stringify({f:o,O}))}catch(_){}};
-$('#raw').addEventListener('input',()=>{const o=parseText($('#raw').value);if(Object.keys(o).length){if(GEO.sample){GEO.route=GEO.prof=null;GEO.sample=false}if(o.km&&!o.ritmo)$('#ritmo').value='';fill(o);$('#sampleTag').hidden=true}later()});
+function apply(o){if(!Object.keys(o).length)return false;if(GEO.sample){GEO.route=GEO.prof=null;GEO.sample=false}if(o.km&&!o.ritmo)$('#ritmo').value='';fill(o);$('#sampleTag').hidden=true;later();return true}
+$('#raw').addEventListener('input',()=>{apply(parseText($('#raw').value))});
+
+/* ---------- colar do Strava (imagem com OCR) ---------- */
+const say=m=>{$('#ocr').textContent=m};
+let TW=null;
+const loadJS=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+async function worker(){
+  if(TW)return TW;
+  say('Preparando o leitor de imagem. Isso só demora na primeira vez…');
+  if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  TW=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status==='recognizing text')say(`Lendo os números… ${Math.round(m.progress*100)}%`)}});
+  return TW;
+}
+async function prep(b){
+  const im=await createImageBitmap(b),k=Math.max(1,Math.min(3,1800/im.width));
+  const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  const c=cv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);
+  const id=c.getImageData(0,0,cv.width,cv.height),p=id.data;let sum=0;
+  for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  if(sum/(p.length/4)<128)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];
+  c.putImageData(id,0,0);return cv;
+}
+async function readImage(b){
+  try{
+    const w=await worker();say('Lendo os números…');
+    const {data}=await w.recognize(await prep(b));
+    const txt=data.text.trim();$('#raw').value=txt;
+    if(apply(parseText(txt))){say('Pronto. Confira os dados abaixo e escolha o modelo.');toast('Atividade lida.')}
+    else say('Não encontrei os números nessa imagem. Tente um print da tela da atividade ou digite os dados.');
+  }catch(err){console.error(err);say('Não consegui ler a imagem. Confira a internet e tente de novo.')}
+}
+async function readText(t){$('#raw').value=t;if(apply(parseText(t)))say('Pronto. Confira os dados abaixo.');else say('Não encontrei números nesse texto.')}
+$('#pasteBtn').addEventListener('click',async()=>{
+  worker().catch(()=>{});
+  try{
+    const items=await navigator.clipboard.read();
+    for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t)return readImage(await it.getType(t))}
+    for(const it of items){if(it.types.includes('text/plain'))return readText(await (await it.getType('text/plain')).text())}
+    say('A área de transferência está vazia. No Strava, toque em Compartilhar e depois em Copiar.');
+  }catch(err){say('O navegador não liberou a leitura. Segure a área tracejada e escolha Colar.');$('#pz').focus()}
+});
+$('#pz').addEventListener('paste',e=>{
+  e.preventDefault();const cd=e.clipboardData;if(!cd)return;
+  const img=[...cd.items].find(i=>i.type.startsWith('image/'));
+  if(img)return readImage(img.getAsFile());
+  const t=cd.getData('text/plain');if(t)readText(t);
+});
+$('#pz').addEventListener('input',()=>{$('#pz').textContent='Se o botão não funcionar, segure aqui e escolha Colar.'});
+$('#shot').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f);e.target.value=''});
 IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{$('#sampleTag').hidden=true;later()}));
 $('#km').addEventListener('input',()=>{$('#ritmo').value=''});
 $('#tempo').addEventListener('input',()=>{$('#ritmo').value=''});
