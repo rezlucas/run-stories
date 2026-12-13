@@ -3,50 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stories de corrida</title>
-<meta name="claude:search" content="Gerador de figurinhas transparentes com estatísticas de corrida para stories do Instagram. A pessoa cola o texto de uma atividade do Strava ou envia um arquivo GPX, e a página desenha 15 modelos (números grandes, rota, parciais, recibo, selo, ingresso) para copiar como PNG. Parecido com Share Aura ou com o Stats Sticker do Strava.">
+<title>Stories de treino</title>
+<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o texto da atividade ou um GPX, e a página desenha 27 modelos de números, texto, mapa e gráficos para copiar como PNG. Parecido com Share Aura ou com o Stats Sticker do Strava.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5c5c58,#a9a9a3);--line:light-dark(#e2e2dd,#2e2e2b);--field:light-dark(#f4f4f1,#1d1d1c);--acc:#ff5a36}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--acc);color:#141414}
-header div{max-width:1240px;margin:0 auto;padding:28px 20px 24px}
+header div{max-width:1240px;margin:0 auto;padding:26px 20px 22px}
 h1{font:400 clamp(38px,6vw,56px)/1.02 Anton,Impact,sans-serif;margin:0 0 8px}
-header p{margin:0;max-width:62ch;font-weight:500}
+header p{margin:0;max-width:64ch;font-weight:500}
 main{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){main{grid-template-columns:370px minmax(0,1fr)}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}}
-h2{font:800 19px/1.2 "Inter Tight",sans-serif;margin:22px 0 10px}
-h2:first-child{margin-top:0}
+@media(min-width:960px){main{grid-template-columns:380px minmax(0,1fr)}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}}
+h2{font:800 19px/1.2 "Inter Tight",sans-serif;margin:24px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+aside h2:first-child{margin-top:0}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 4px}
 textarea,input[type=text],select{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{resize:vertical}
-#raw{min-height:90px}
+#raw{min-height:80px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .f .w{grid-column:1/-1}
+[hidden]{display:none!important}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .file{display:flex;gap:10px;flex-wrap:wrap}
-.file label{margin:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);cursor:pointer;font-weight:700}
+.file label{margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);cursor:pointer;font-weight:700}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 .file label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto}
+button{font:700 15px "Inter Tight",sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
+.mini{min-height:34px;font-size:13px;padding:0 12px;margin-left:auto}
 .big{width:100%;min-height:58px;font-size:19px;background:var(--acc);border-color:var(--acc);color:#141414}
 .pz{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);min-height:56px;margin-top:10px;font-size:15px;-webkit-user-select:text;user-select:text}
 #ocr:empty{display:none}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1}
-button{font:700 15px "Inter Tight",sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .row input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:4px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);margin:0}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .top h2{margin:0;font-size:24px}
 #status{font-size:14px;color:var(--mute)}
+.cats{margin-bottom:18px}
+.cats button{flex:0 1 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
 .card h3{font:800 16px "Inter Tight",sans-serif;margin:0 0 8px}
 .frame{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--fbg) center/cover no-repeat}
@@ -58,7 +62,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .how h3{font:800 17px "Inter Tight",sans-serif;margin:0 0 6px}
 .how p,.how ol{margin:0;color:var(--mute);font-size:15px}
 .how ol{padding-left:20px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#141414;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;transition:transform .25s;z-index:9}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140px);background:#141414;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;transition:transform .25s;z-index:9}
 #toast.on{transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .sample{display:inline-block;font-size:13px;font-weight:700;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute)}
@@ -66,47 +70,61 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 </head>
 <body>
 <header><div>
-<h1>Stories de corrida</h1>
-<p>Cole o texto da atividade do Strava ou envie o GPX. Depois escolha um dos 15 modelos e copie a figurinha transparente para colocar por cima da sua foto no story.</p>
+<h1>Stories de treino</h1>
+<p>Corrida, trail, pedal, crossfit ou hybrid. Cole o treino do Strava, escolha um dos modelos e copie a figurinha transparente para colocar por cima da sua foto no story.</p>
 </div></header>
 
 <main>
 <aside>
-<h2>1. Sua atividade</h2>
+<h2>1. Modalidade</h2>
+<div class="seg" id="sport">
+<button type="button" data-v="run">Corrida</button>
+<button type="button" data-v="trail">Trail Run</button>
+<button type="button" data-v="ride">Pedalada</button>
+<button type="button" data-v="cross">Crossfit</button>
+<button type="button" data-v="hybrid">Hybrid Racing</button>
+</div>
+
+<h2>2. Seu treino</h2>
 <button type="button" class="big" id="pasteBtn">Colar do Strava</button>
-<p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Um print da tela da atividade também serve.</p>
-<div class="row file"><label>Escolher print ou imagem<input type="file" id="shot" accept="image/*"></label></div>
-<div id="pz" class="pz" contenteditable="true" role="textbox" aria-label="Área para colar">Se o botão não funcionar, segure aqui e escolha Colar.</div>
-<p class="hint" id="ocr" aria-live="polite"></p>
-<label for="raw" style="margin-top:14px">Texto lido ou colado</label>
-<textarea id="raw" placeholder="No strava.com, abra a atividade, aperte Ctrl+A e Ctrl+C e cole aqui. Também serve texto digitado, como: 10,02 km  52:13  5:13 /km"></textarea>
-<p class="hint">A leitura é automática. Confira os campos abaixo e corrija o que precisar.</p>
+<p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Um print da tela do treino também serve.</p>
 <div class="row file">
+<label>Escolher print<input type="file" id="shot" accept="image/*"></label>
 <label>Enviar GPX<input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
 <label>Foto de fundo<input type="file" id="photo" accept="image/*"></label>
 </div>
-<p class="hint">O GPX libera rota, altimetria e parciais. A foto serve para a prévia e para baixar o story já montado.</p>
+<div id="pz" class="pz" contenteditable="true" role="textbox" aria-label="Área para colar">Se o botão não funcionar, segure aqui e escolha Colar.</div>
+<p class="hint" id="ocr" aria-live="polite"></p>
+<label for="raw" style="margin-top:14px">Texto lido ou colado</label>
+<textarea id="raw" placeholder="Também dá para colar o texto da atividade do strava.com ou digitar, como: 10,02 km  52:13  5:13 /km"></textarea>
 
-<h2>2. Dados <span class="sample" id="sampleTag">exemplo</span></h2>
+<h2>3. Dados <span class="sample" id="sampleTag">exemplo</span><button type="button" class="mini" id="clear">Limpar</button></h2>
 <div class="f">
-<div class="w"><label for="titulo">Título</label><input type="text" id="titulo"></div>
-<div><label for="data">Data</label><input type="text" id="data"></div>
-<div><label for="km">Distância (km)</label><input type="text" id="km" inputmode="decimal"></div>
-<div><label for="tempo">Tempo em movimento</label><input type="text" id="tempo" placeholder="1:02:34"></div>
-<div><label for="ritmo">Ritmo (/km)</label><input type="text" id="ritmo" placeholder="calculado"></div>
-<div><label for="elev">Elevação (m)</label><input type="text" id="elev" inputmode="numeric"></div>
-<div><label for="fc">FC média (bpm)</label><input type="text" id="fc" inputmode="numeric"></div>
-<div><label for="cal">Calorias</label><input type="text" id="cal" inputmode="numeric"></div>
-<div><label for="cad">Cadência (spm)</label><input type="text" id="cad" inputmode="numeric"></div>
-<div class="w"><label for="parciais">Parciais (ritmo de cada km)</label><textarea id="parciais" rows="2" placeholder="5:12, 5:05, 5:01"></textarea></div>
+<div class="w" data-f="titulo"><label for="titulo">Título</label><input type="text" id="titulo"></div>
+<div data-f="data"><label for="data">Data</label><input type="text" id="data"></div>
+<div data-f="tempo"><label for="tempo" id="l-tempo">Tempo</label><input type="text" id="tempo" placeholder="1:02:34"></div>
+<div data-f="km"><label for="km" id="l-km">Distância (km)</label><input type="text" id="km" inputmode="decimal"></div>
+<div data-f="ritmo"><label for="ritmo" id="l-ritmo">Ritmo (/km)</label><input type="text" id="ritmo" placeholder="calculado"></div>
+<div data-f="vel"><label for="vel">Velocidade (km/h)</label><input type="text" id="vel" inputmode="decimal" placeholder="calculada"></div>
+<div data-f="elev"><label for="elev" id="l-elev">Elevação (m)</label><input type="text" id="elev" inputmode="numeric"></div>
+<div data-f="watts"><label for="watts">Potência média (W)</label><input type="text" id="watts" inputmode="numeric"></div>
+<div data-f="fc"><label for="fc">FC média (bpm)</label><input type="text" id="fc" inputmode="numeric"></div>
+<div data-f="fcmax"><label for="fcmax">FC máxima (bpm)</label><input type="text" id="fcmax" inputmode="numeric"></div>
+<div data-f="cal"><label for="cal">Calorias</label><input type="text" id="cal" inputmode="numeric"></div>
+<div data-f="cad"><label for="cad" id="l-cad">Cadência (spm)</label><input type="text" id="cad" inputmode="numeric"></div>
+<div class="w" data-f="res"><label for="res">Resultado</label><input type="text" id="res" placeholder="For time · 21-15-9 ou AMRAP 20 · 8 rounds"></div>
+<div class="w" data-f="wod"><label for="wod">Movimentos (um por linha)</label><textarea id="wod" rows="3" placeholder="Thruster 43 kg&#10;Pull-up"></textarea></div>
+<div class="w" data-f="est"><label for="est">Estações e trechos (nome e tempo, um por linha)</label><textarea id="est" rows="4" placeholder="Run 1  4:40&#10;SkiErg 1000 m  4:25"></textarea></div>
+<div class="w" data-f="parciais"><label for="parciais" id="l-parciais">Parciais (ritmo de cada km)</label><textarea id="parciais" rows="2" placeholder="5:12, 5:05, 5:01"></textarea></div>
+<div class="w" data-f="nota"><label for="nota">Frase ou nota (usada nos modelos de texto)</label><textarea id="nota" rows="2" placeholder="Pernas pesadas, cabeça leve."></textarea></div>
 </div>
 
-<h2>3. Estilo</h2>
+<h2>4. Estilo</h2>
 <label>Cor do texto</label>
 <div class="seg" id="ink">
-<button type="button" data-v="w" aria-pressed="true">Branco</button>
-<button type="button" data-v="b" aria-pressed="false">Preto</button>
-<button type="button" data-v="a" aria-pressed="false">Destaque</button>
+<button type="button" data-v="w">Branco</button>
+<button type="button" data-v="b">Preto</button>
+<button type="button" data-v="a">Destaque</button>
 </div>
 <div class="row">
 <label class="chk" for="acc">Destaque <input type="color" id="acc" value="#ff5a36"></label>
@@ -118,13 +136,20 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 
 <section>
 <div class="top"><h2>Modelos</h2><span id="status" aria-live="polite">Gerando…</span></div>
+<div class="seg cats" id="cats">
+<button type="button" data-v="all">Todos</button>
+<button type="button" data-v="num">Números</button>
+<button type="button" data-v="txt">Texto</button>
+<button type="button" data-v="map">Mapa e gráficos</button>
+<button type="button" data-v="sp">Da modalidade</button>
+</div>
 <div class="grid" id="grid"></div>
 <p class="locked" id="locked"></p>
 
 <div class="how">
-<div><h3>No iPhone</h3><ol><li>Toque em <b>Copiar</b> no modelo.</li><li>Abra o story no Instagram com a sua foto.</li><li>Aparece "Adicionar figurinha": toque nele, ou segure a tela e escolha Colar.</li></ol></div>
-<div><h3>No Android</h3><p>Toque em <b>Baixar PNG</b>. No story, use o ícone de figurinha, escolha a opção de foto e selecione o PNG. Outra opção é baixar o <b>Story pronto</b> já com a sua foto.</p></div>
-<div><h3>Do Strava para cá</h3><p>No celular, toque em Compartilhar e depois em Copiar no app do Strava, e então em <b>Colar do Strava</b> aqui. Pelo site, abra a atividade, aperte Ctrl+A e Ctrl+C e cole aqui. O GPX fica no menu "…" da atividade, em Exportar GPX. A lista de parciais (km, ritmo, elevação) também pode ser colada.</p></div>
+<div><h3>No iPhone</h3><ol><li>Toque em <b>Copiar</b> no modelo.</li><li>Abra o story no Instagram com a sua foto.</li><li>Toque em "Adicionar figurinha", que aparece sozinho, ou segure a tela e escolha Colar.</li></ol></div>
+<div><h3>No Android</h3><p>Toque em <b>Baixar PNG</b>. No story, use o ícone de figurinha, escolha a opção de foto e selecione o PNG. Também dá para baixar o <b>Story pronto</b> já com a sua foto.</p></div>
+<div><h3>Do Strava para cá</h3><p>No app do Strava, toque em Compartilhar, depois em Copiar, e então em <b>Colar do Strava</b> aqui. A figurinha do Strava só traz os números principais. Para ter rota, parciais e altimetria, use um print da tela de parciais ou o GPX (no site, menu "…", Exportar GPX).</p></div>
 </div>
 </section>
 </main>
@@ -132,13 +157,22 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 
 <script>
 {
-const $=s=>document.querySelector(s);
-const F={a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace'};
-const O={ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom'};
-const GEO={route:null,prof:null,sample:false};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F={a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace',h:'Caveat, "Segoe Print", cursive'};
+const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all'};
+const GEO={route:null,prof:null};
 const OUT={};
-let photo=null,timer=0,busy=false,again=false;
+let photo=null,timer=0,busy=false,again=false,isSample=true;
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const SP={
+  run:{n:'Corrida',w:'CORRIDA',t:'Corrida',dist:1,rate:'pace',f:['tempo','km','ritmo','elev','fc','cal','cad','parciais']},
+  trail:{n:'Trail Run',w:'TRAIL RUN',t:'Trail run',dist:1,rate:'pace',f:['tempo','km','ritmo','elev','fc','cal','cad','parciais']},
+  ride:{n:'Pedalada',w:'PEDAL',t:'Pedalada',dist:1,rate:'speed',f:['tempo','km','vel','elev','watts','fc','cal','cad','parciais']},
+  cross:{n:'Crossfit',w:'CROSSFIT',t:'WOD',dist:0,rate:'',f:['tempo','res','wod','fc','fcmax','cal']},
+  hybrid:{n:'Hybrid Racing',w:'HYBRID RACING',t:'Hybrid racing',dist:1,rate:'pace',f:['tempo','km','ritmo','est','fc','fcmax','cal']}
+};
+const IDS=['titulo','data','nota','tempo','km','ritmo','vel','elev','watts','fc','fcmax','cal','cad','res','wod','est','parciais'];
+const COMMON=['titulo','data','nota'];
 
 /* ---------- formatos ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -148,6 +182,7 @@ const fD=(k,d=2)=>(k||0).toFixed(d).replace('.',',');
 const fN=n=>Math.round(n||0).toLocaleString('pt-BR');
 const num=v=>{let s=String(v||'').replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))||0};
 const fDate=d=>`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function parseTime(str){
   str=String(str||'').trim();if(!str)return 0;
   let m=str.match(/(\d+):(\d{2})(?::(\d{2}))?/);
@@ -156,7 +191,7 @@ function parseTime(str){
   return (h?+h[1]*3600:0)+(mi?+mi[1]*60:0)+(se?+se[1]:0);
 }
 
-/* ---------- leitura do texto do Strava ---------- */
+/* ---------- leitura de texto (Strava, OCR, digitado) ---------- */
 const RX={
   dist:/(\d+(?:[.,]\d+)?)\s*km\b(?!\s*\/\s*h)/i,
   pace:/(\d{1,2}:\d{2})\s*\/\s*km/i,
@@ -171,18 +206,20 @@ const LB={
   ela:/(elapsed time|tempo decorrido|tempo total)/i,
   tim:/^(time|tempo|duração|duracao)$/i,
   pace:/(pace|ritmo)/i,
-  elev:/(elevation|elevação|elevacao|ganho de elev|altimetria)/i,
+  elev:/(elevation|elevação|elevacao|elev\.?\s*gain|ganho de elev|desnível|desnivel|altimetria)/i,
   cal:/(calories|calorias)/i,
   hr:/(heart rate|frequência cardíaca|frequencia cardiaca|fc média|fc media|avg hr)/i,
-  cad:/(cadence|cadência|cadencia)/i
+  hrmax:/(max heart|max hr|fc máx|fc max|cardíaca máx|cardiaca max)/i,
+  cad:/(cadence|cadência|cadencia)/i,
+  pow:/(power|potência|potencia)/i
 };
 function parseText(raw){
   const lines=raw.replace(/\r/g,'').split('\n').map(s=>s.replace(/\t/g,'  ').trim()).filter(Boolean);
   const L=[];
-  for(const l of lines){if(L.length&&/^(\/\s*km|km|m|bpm|ppm|spm|kcal|cal)$/i.test(l))L[L.length-1]+=' '+l;else L.push(l)}
-  const find=(lab,val,bad)=>{
+  for(const l of lines){if(L.length&&/^(\/\s*km|km|m|bpm|ppm|spm|rpm|kcal|cal|w|km\/h)$/i.test(l))L[L.length-1]+=' '+l;else L.push(l)}
+  const find=(lab,val,bad,skip)=>{
     for(let i=0;i<L.length;i++){
-      if(!lab.test(L[i]))continue;
+      if(!lab.test(L[i])||(skip&&skip.test(L[i])))continue;
       for(const c of [L[i].replace(lab,''),L[i-1],L[i+1]]){
         if(!c)continue;if(bad&&bad.test(c))continue;
         const m=c.match(val);if(m)return m[1];
@@ -192,12 +229,16 @@ function parseText(raw){
   };
   const o={};
   const d=find(LB.dist,RX.dist)||find(LB.dist,RX.n)||(raw.match(RX.dist)||[])[1];if(d)o.km=num(d);
-  const t=find(LB.mov,RX.time,/\/\s*km/)||find(LB.tim,RX.time,/\/\s*km/)||find(LB.ela,RX.time,/\/\s*km/)||(raw.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/\s*km)/i)||[])[1]||(raw.match(/\b(\d+\s*h\s*\d+\s*m(?:in)?|\d+\s*m(?:in)?\s*\d+\s*s)\b/i)||[])[1];if(t)o.tempo=fT(parseTime(t));
+  const t=find(LB.mov,RX.time,/\/\s*km/)||find(LB.tim,RX.time,/\/\s*km/)||find(LB.ela,RX.time,/\/\s*km/)||(raw.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/\s*km)/i)||[])[1]||(raw.match(/\b(\d+\s*h\s*\d+\s*m(?:in)?|\d+\s*m(?:in)?\s*\d+\s*s)\b/i)||[])[1];
+  if(t)o.tempo=fT(parseTime(t));
   const p=find(LB.pace,RX.pace)||(raw.match(RX.pace)||[])[1];if(p)o.ritmo=p;
+  const v=raw.match(/(\d+(?:[.,]\d+)?)\s*km\s*\/\s*h/i);if(v)o.vel=v[1];
   const e=find(LB.elev,RX.elev);if(e)o.elev=num(e);
   const c=find(LB.cal,RX.n);if(c)o.cal=num(c);
-  const h=find(LB.hr,RX.hr);if(h)o.fc=+h;
+  const h=find(LB.hr,RX.hr,null,LB.hrmax);if(h)o.fc=+h;
+  const hx=find(LB.hrmax,RX.hr);if(hx)o.fcmax=+hx;
   const k=find(LB.cad,RX.hr);if(k)o.cad=+k;
+  const w=find(LB.pow,/(\d{2,4})\s*w\b/i)||(raw.match(/\b(\d{2,4})\s*W\b/)||[])[1];if(w)o.watts=+w;
   const sp=[];
   for(const l of L){const m=l.match(/^(\d{1,2}(?:[.,]\d+)?)\s+(\d{1,2}:\d{2})\s*(?:\/\s*km)?(?:\s|$)/i);if(m&&num(m[1])<=100)sp.push(m[2])}
   if(sp.length>1)o.parciais=sp.join(', ');
@@ -206,6 +247,8 @@ function parseText(raw){
   else if(dm=raw.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),\s*(\d{4})/i)){
     const en=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];o.data=`${dm[2]} ${MES[en.indexOf(dm[1].slice(0,3).toLowerCase())]} ${dm[3]}`;
   }else if(dm=raw.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/))o.data=`${+dm[1]} ${MES[+dm[2]-1]||dm[2]} ${dm[3]}`;
+  const fam=[['trail',/trail/i],['ride',/\b(pedal|pedalada|ride|ciclismo|cycling|bike|mtb|gravel)\b/i],['cross',/crossfit|\bwod\b/i],['hybrid',/hyrox|hybrid/i]].filter(x=>x[1].test(raw)).map(x=>x[0]);
+  if(fam.length===1)o.sport=fam[0];else if(!fam.length&&/\b(corrida|run|running)\b/i.test(raw))o.sport='run';
   return o;
 }
 
@@ -213,7 +256,8 @@ function parseText(raw){
 function parseGPX(xml){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   let nodes=[...doc.getElementsByTagName('trkpt')];if(!nodes.length)nodes=[...doc.getElementsByTagName('rtept')];
-  const P=nodes.map(n=>({la:+n.getAttribute('lat'),lo:+n.getAttribute('lon'),e:parseFloat(n.getElementsByTagName('ele')[0]?.textContent),t:Date.parse(n.getElementsByTagName('time')[0]?.textContent||'')})).filter(p=>isFinite(p.la)&&isFinite(p.lo));
+  const ext=(n,name)=>parseFloat(n.getElementsByTagNameNS('*',name)[0]?.textContent);
+  const P=nodes.map(n=>({la:+n.getAttribute('lat'),lo:+n.getAttribute('lon'),e:parseFloat(n.getElementsByTagName('ele')[0]?.textContent),t:Date.parse(n.getElementsByTagName('time')[0]?.textContent||''),hr:ext(n,'hr'),cad:ext(n,'cad'),pw:ext(n,'power')})).filter(p=>isFinite(p.la)&&isFinite(p.lo));
   if(P.length<2)throw new Error('GPX sem pontos');
   const R=6371000,r=Math.PI/180;
   const hav=(a,b)=>{const dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r;const x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
@@ -224,6 +268,8 @@ function parseGPX(xml){
   const E=P.map(p=>isFinite(p.e)?p.e:0),S=E.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-4);j<=Math.min(E.length-1,i+4);j++){a+=E[j];n++}return a/n});
   let gain=0;for(let i=1;i<S.length;i++)if(S[i]>S[i-1])gain+=S[i]-S[i-1];
   const o={km:dist/1000};
+  const ty=plain(doc.getElementsByTagName('type')[0]?.textContent||'');
+  if(/trail/.test(ty))o.sport='trail';else if(/cycl|ride|bik/.test(ty))o.sport='ride';else if(/run/.test(ty))o.sport='run';
   if(hasT){
     o.tempo=fT(mov);o.data=fDate(new Date(P[0].t));
     const sp=[];let next=1000,last=P[0].t;
@@ -231,36 +277,102 @@ function parseGPX(xml){
     const rem=dist-(next-1000);if(rem>100)sp.push(fP((P[P.length-1].t-last)/1000/(rem/1000)));
     if(sp.length>1)o.parciais=sp.join(', ');
   }
+  const avg=k=>{const v=P.map(p=>p[k]).filter(x=>isFinite(x)&&x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+  const hr=avg('hr');if(hr){o.fc=Math.round(hr);o.fcmax=Math.round(Math.max(...P.map(p=>p.hr).filter(isFinite)))}
+  let cad=avg('cad');if(cad){if(o.sport!=='ride'&&cad<120)cad*=2;o.cad=Math.round(cad)}
+  const pw=avg('pw');if(pw)o.watts=Math.round(pw);
   if(hasE)o.elev=Math.round(gain);
   const nm=doc.getElementsByTagName('name')[0]?.textContent?.trim();if(nm)o.titulo=nm;
   const step=Math.max(1,Math.floor(P.length/700));
-  GEO.sample=false;
-  GEO.route=P.filter((_,i)=>i%step===0||i===P.length-1).map(p=>[p.la,p.lo]);
+  const route=P.filter((_,i)=>i%step===0||i===P.length-1).map(p=>[p.la,p.lo]);
   const st2=Math.max(1,Math.floor(P.length/300));
-  GEO.prof=hasE?S.map((e,i)=>[cum[i],e]).filter((_,i)=>i%st2===0||i===S.length-1):null;
-  return o;
+  const prof=hasE?S.map((e,i)=>[cum[i],e]).filter((_,i)=>i%st2===0||i===S.length-1):null;
+  return {o,route,prof};
 }
 
-/* ---------- exemplo ---------- */
-function sample(){
-  const route=[];for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,k=1+.22*Math.sin(3*t)+.09*Math.cos(5*t+1)+.05*Math.sin(9*t);route.push([-23.58+.013*k*Math.sin(t),-46.66+.018*k*Math.cos(t)*(1+.25*Math.sin(t))])}
-  const prof=[];for(let i=0;i<=240;i++){const x=i/240;prof.push([x*12400,760+22*Math.sin(x*7)+12*Math.sin(x*19+1)+18*x])}
-  GEO.route=route;GEO.prof=prof;GEO.sample=true;
-  return {titulo:'Longão de domingo',data:fDate(new Date()),km:'12,40',tempo:'1:02:34',ritmo:'',elev:'86',fc:'156',cal:'812',cad:'172',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03, 4:55, 4:48, 4:50'};
+/* ---------- exemplos ---------- */
+function genRoute(a,b,c){const r=[];for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,k=1+a*Math.sin(3*t)+b*Math.cos(5*t+1)+.05*Math.sin(9*t);r.push([-23.58+.013*c*k*Math.sin(t),-46.66+.018*c*k*Math.cos(t)*(1+.25*Math.sin(t))])}return r}
+function genProf(len,base,amp){const p=[];for(let i=0;i<=240;i++){const x=i/240;p.push([x*len,base+amp*(Math.sin(x*Math.PI)*.8+.12*Math.sin(x*19+1))+18*Math.sin(x*7)])}return p}
+const SAMPLE={
+  run:()=>({geo:[genRoute(.22,.09,1),genProf(12400,760,40)],f:{titulo:'Longão de domingo',km:'12,40',tempo:'1:02:34',elev:'86',fc:'156',cal:'812',cad:'172',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03, 4:55, 4:48, 4:50'}}),
+  trail:()=>({geo:[genRoute(.3,.15,1.6),genProf(18600,900,700)],f:{titulo:'Subida do pico',km:'18,60',tempo:'2:41:10',elev:'1240',fc:'148',cal:'1520',parciais:'7:40, 8:55, 10:20, 11:05, 9:48, 8:10, 7:22, 6:58, 8:30, 9:45, 10:12, 9:02, 8:01, 7:15, 6:50, 6:40, 7:05, 7:30, 6:55'}}),
+  ride:()=>({geo:[genRoute(.18,.2,4),genProf(84200,700,220)],f:{titulo:'Pedal de sábado',km:'84,20',tempo:'2:58:40',elev:'920',watts:'182',fc:'138',cal:'1980',cad:'86'}}),
+  cross:()=>({geo:[null,null],f:{titulo:'Fran',tempo:'7:42',res:'For time · 21-15-9',wod:'Thruster 43 kg\nPull-up',fc:'168',fcmax:'189',cal:'210'}}),
+  hybrid:()=>({geo:[null,null],f:{titulo:'Simulado hybrid',tempo:'1:18:24',km:'8,00',ritmo:'4:58',fc:'164',fcmax:'186',cal:'1150',est:'Run 1  4:40\nSkiErg 1000 m  4:25\nRun 2  4:52\nSled push 50 m  3:10\nRun 3  5:01\nSled pull 50 m  4:35\nRun 4  5:04\nBurpee broad jump 80 m  4:48\nRun 5  4:58\nRemo 1000 m  4:30\nRun 6  4:55\nFarmers carry 200 m  1:58\nRun 7  5:02\nSandbag lunges 100 m  4:44\nRun 8  4:46\nWall balls 100  6:21'}})
+};
+function blank(){IDS.forEach(k=>{$('#'+k).value=''});GEO.route=GEO.prof=null;OCRTXT=''}
+let OCRTXT='';
+function loadSample(sp){
+  blank();const s=SAMPLE[sp]();[GEO.route,GEO.prof]=s.geo;
+  fill({...s.f,data:fDate(new Date())});isSample=true;$('#sampleTag').hidden=false;
 }
-const IDS=['titulo','data','km','tempo','ritmo','elev','fc','cal','cad','parciais'];
-const fill=o=>{for(const k in o)if(IDS.includes(k)&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')$('#'+k).value=typeof o[k]==='number'&&k==='km'?fD(o[k]):o[k]};
+const fill=o=>{for(const k in o)if(IDS.includes(k)&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')$('#'+k).value=typeof o[k]==='number'&&k==='km'?fD(o[k]):String(o[k])};
+function setSport(sp,{sample=true}={}){
+  if(!SP[sp])return;O.sport=sp;
+  $$('#sport button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sp));
+  $$('[data-f]').forEach(el=>{const f=el.dataset.f;el.hidden=!(COMMON.includes(f)||SP[sp].f.includes(f))});
+  $('#l-km').textContent=sp==='hybrid'?'Distância corrida (km)':'Distância (km)';
+  $('#l-ritmo').textContent=sp==='hybrid'?'Ritmo médio da corrida (/km)':'Ritmo (/km)';
+  $('#l-cad').textContent=sp==='ride'?'Cadência (rpm)':'Cadência (spm)';
+  $('#l-elev').textContent=sp==='trail'?'Desnível positivo (m)':'Elevação (m)';
+  $('#l-tempo').textContent=sp==='hybrid'?'Tempo total':sp==='cross'?'Tempo de treino':'Tempo em movimento';
+  $('#l-parciais').textContent=sp==='ride'?'Parciais (ritmo ou km/h de cada km)':'Parciais (ritmo de cada km)';
+  if(sample&&isSample)loadSample(sp);
+}
+/* novo treino: limpa tudo antes de preencher, para nada do treino anterior sobrar */
+function newAct(o,geo){
+  if(!o||!Object.keys(o).filter(k=>k!=='sport').length)return false;
+  blank();isSample=false;$('#sampleTag').hidden=true;
+  if(geo){GEO.route=geo.route;GEO.prof=geo.prof}
+  if(o.sport)setSport(o.sport,{sample:false});
+  fill(o);if(!$('#data').value)$('#data').value=fDate(new Date());
+  later();return true;
+}
 
 function data(){
-  const v=id=>$('#'+id).value.trim();
+  const v=id=>$('#'+id).value.trim(),sp=O.sport;
   const km=num(v('km')),sec=parseTime(v('tempo'));
-  let pace=parseTime(v('ritmo'));if(!pace&&km&&sec)pace=sec/km;
-  const ps=(v('parciais').match(/\d{1,2}:\d{2}/g)||[]).map(parseTime);
+  let pace=parseTime(v('ritmo'));if(!pace&&km&&sec&&sp!=='hybrid')pace=sec/km;
+  let speed=num(v('vel'));if(!speed&&km&&sec)speed=km/(sec/3600);
+  const tk=v('parciais').match(/\d{1,2}:\d{2}|\d+(?:[.,]\d+)?/g)||[],col=tk.filter(x=>x.includes(':'));
+  const ps=col.length?col.map(parseTime):sp==='ride'?tk.map(num).filter(x=>x>3&&x<90).map(x=>3600/x):[];
   const frac=km%1;
-  const splits=ps.map((p,i)=>({n:i===ps.length-1&&frac>.05&&ps.length===Math.ceil(km)?fD(frac,1):String(i+1),p}));
-  return {title:v('titulo')||'Corrida',date:v('data')||fDate(new Date()),km,sec,pace,elev:num(v('elev')),cal:num(v('cal')),hr:num(v('fc')),cad:num(v('cad')),splits,route:GEO.route,prof:GEO.prof};
+  const splits=ps.filter(p=>p>0).map((p,i,a)=>({n:i===a.length-1&&frac>.05&&a.length===Math.ceil(km)?fD(frac,1):String(i+1),p}));
+  const est=v('est').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s:–-]*(\d+:\d{2}(?::\d{2})?)\s*$/);return m?{name:m[1].trim()||'—',t:parseTime(m[2])}:{name:l,t:0}});
+  return {sport:sp,title:v('titulo')||SP[sp].t,date:v('data')||fDate(new Date()),note:v('nota'),km,sec,pace,speed,elev:num(v('elev')),cal:num(v('cal')),hr:num(v('fc')),hrmax:num(v('fcmax')),cad:num(v('cad')),watts:num(v('watts')),res:v('res'),wod:v('wod').split('\n').map(l=>l.trim()).filter(Boolean),est,splits,route:GEO.route,prof:GEO.prof};
 }
-const stats=d=>[['Distância',fD(d.km)+' km',d.km],['Tempo',fT(d.sec),d.sec],['Ritmo',fP(d.pace)+' /km',d.pace],['Elevação',fN(d.elev)+' m',d.elev],['FC média',fN(d.hr)+' bpm',d.hr],['Calorias',fN(d.cal)+' kcal',d.cal],['Cadência',fN(d.cad)+' spm',d.cad]].filter(s=>s[2]);
+
+/* modelo de números por modalidade */
+function M(d){
+  const sp=d.sport,S=SP[sp],spd=S.rate==='speed';
+  const rate=spd?(d.speed?fD(d.speed,1)+' km/h':''):S.rate==='pace'&&d.pace?fP(d.pace)+' /km':'';
+  const L={
+    dist:d.km&&S.dist?[sp==='hybrid'?'Corrida':'Distância',fD(d.km)+' km']:null,
+    time:d.sec?[sp==='hybrid'?'Tempo total':'Tempo',fT(d.sec)]:null,
+    rate:rate?[spd?'Velocidade':'Ritmo',rate]:null,
+    elev:d.elev?[sp==='trail'?'Desnível':'Elevação',(sp==='trail'?'+':'')+fN(d.elev)+' m']:null,
+    hr:d.hr?['FC média',fN(d.hr)+' bpm']:null,
+    hrmax:d.hrmax?['FC máx',fN(d.hrmax)+' bpm']:null,
+    cal:d.cal?['Calorias',fN(d.cal)+' kcal']:null,
+    cad:d.cad?['Cadência',fN(d.cad)+(spd?' rpm':' spm')]:null,
+    watts:d.watts?['Potência',fN(d.watts)+' W']:null,
+    res:d.res?['Resultado',d.res]:null
+  };
+  const order={run:['dist','time','rate','elev','hr','cal','cad'],trail:['dist','elev','time','rate','hr','cal','cad'],ride:['dist','time','rate','elev','watts','hr','cal','cad'],cross:['time','res','cal','hr','hrmax'],hybrid:['time','dist','rate','hr','hrmax','cal']}[sp];
+  const stats=order.filter(k=>L[k]).map(k=>[L[k][0],L[k][1],k]);
+  const hk=S.dist&&d.km&&sp!=='hybrid'?'dist':d.sec?'time':d.res?'res':'dist';
+  const hero=hk==='dist'?{v:fD(d.km,d.km>=100?1:2),u:'QUILÔMETROS',s:'km'}:hk==='time'?{v:fT(d.sec),u:sp==='cross'?'TEMPO DE TREINO':'TEMPO TOTAL',s:''}:{v:d.res,u:'RESULTADO',s:''};
+  const rest=stats.filter(x=>x[2]!==hk);
+  const k1=fD(d.km,1);
+  const phrase=({
+    run:['CORRI',d.km&&`${k1} KM`,d.sec&&`EM ${fT(d.sec)}`],
+    trail:[d.km&&`${k1} KM`,d.elev&&`+${fN(d.elev)} M`,'DE TRILHA'],
+    ride:['PEDALEI',d.km&&`${k1} KM`,d.speed?`A ${fD(d.speed,1)} KM/H`:d.sec&&`EM ${fT(d.sec)}`],
+    cross:[d.title.toUpperCase(),d.res?d.res.toUpperCase():d.sec&&fT(d.sec),'FEITO'],
+    hybrid:['HYBRID',d.sec&&fT(d.sec),'NO RELÓGIO']
+  })[sp].filter(Boolean);
+  return {S,word:S.w,hero,stats,rest,rate,phrase,spd,splitFmt:p=>spd?fD(3600/p,1):fP(p)};
+}
 
 /* ---------- desenho ---------- */
 const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -268,12 +380,14 @@ const ink=()=>O.ink==='w'?'#ffffff':O.ink==='b'?'#111111':O.acc;
 const acc2=()=>O.ink==='a'?(lum(O.acc)>.4?'#111111':'#ffffff'):O.acc;
 const onAcc=()=>lum(O.acc)>.45?'#111111':'#ffffff';
 const LS=c=>'letterSpacing' in c;
-function T(c,str,x,y,{f=F.s,w=700,s=40,col=ink(),al='left',ls=0,a=1,it=false}={}){
-  c.font=`${it?'italic ':''}${w} ${s}px ${f}`;c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';c.globalAlpha=a;
-  if(LS(c))c.letterSpacing=ls+'px';c.fillText(str,x,y);if(LS(c))c.letterSpacing='0px';c.globalAlpha=1;
+function T(c,str,x,y,{f=F.s,w=700,s=40,col=ink(),al='left',ls=0,a=1,it=false,stroke=0}={}){
+  str=String(str);c.font=`${it?'italic ':''}${w} ${s}px ${f}`;c.textAlign=al;c.textBaseline='alphabetic';c.globalAlpha=a;
+  if(LS(c))c.letterSpacing=ls+'px';
+  if(stroke){c.strokeStyle=col;c.lineWidth=stroke;c.lineJoin='round';c.strokeText(str,x,y)}else{c.fillStyle=col;c.fillText(str,x,y)}
+  if(LS(c))c.letterSpacing='0px';c.globalAlpha=1;
   return c.measureText(str).width;
 }
-function fit(c,str,f,w,max,maxW,it=false){c.font=`${it?'italic ':''}${w} ${max}px ${f}`;const m=c.measureText(str).width;return m>maxW?Math.floor(max*maxW/m):max}
+function fit(c,str,f,w,max,maxW,it=false){c.font=`${it?'italic ':''}${w} ${max}px ${f}`;const m=c.measureText(String(str)).width;return m>maxW?Math.floor(max*maxW/m):max}
 function ln(c,x0,y0,x1,y1,lw,col,a=1,dash){c.save();c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore()}
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 function proj(route,bw,bh){
@@ -285,79 +399,108 @@ function proj(route,bw,bh){
 }
 function path(c,pts,ox,oy,lw,col){c.save();c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(ox+x,oy+y):c.moveTo(ox+x,oy+y));c.stroke();c.restore()}
 function dot(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
-function wrap(c,text,maxW){const ws=text.split(/\s+/),L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
-function noShadow(c,fn){const s=[c.shadowColor,c.shadowBlur];c.shadowColor='transparent';c.shadowBlur=0;fn();c.shadowColor=s[0];c.shadowBlur=s[1]}
+function wrap(c,text,maxW){const ws=String(text).split(/\s+/),L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
+const DIST=['run','trail','ride','hybrid'],SPL=['run','trail','ride'];
 
 const TPL=[
-{id:'grandao',name:'Grandão',draw(c,d){
-  const s=fit(c,fD(d.km),F.a,400,560,960);
-  T(c,fD(d.km),60,40+s*1.02,{f:F.a,w:400,s});
-  let y=40+s*1.02+105;
-  T(c,'QUILÔMETROS',64,y,{s:54,w:800,col:acc2(),ls:4});
-  y+=110;
-  [['Tempo',fT(d.sec)],['Ritmo',fP(d.pace)+'/km'],d.elev?['Elevação',fN(d.elev)+' m']:['Data',d.date]].forEach(([l,v],i)=>{T(c,l,64+i*330,y,{s:32,w:500,a:.8});T(c,v,64+i*330,y+72,{s:66,w:700})});
+/* ----- números ----- */
+{id:'grandao',name:'Grandão',cat:'num',draw(c,d,m){
+  const h=m.hero,s=fit(c,h.v,F.a,400,560,960),y0=40+s*1.02;
+  T(c,h.v,60,y0,{f:F.a,w:400,s});
+  let y=y0+105;T(c,h.u,64,y,{s:54,w:800,col:acc2(),ls:4});y+=110;
+  const r=m.rest.slice(0,3);if(!r.length)r.push(['Data',d.date]);
+  r.forEach(([l,v],i)=>{const x=64+i*330,fs=fit(c,v,F.s,700,66,300);T(c,l,x,y,{s:32,w:500,a:.8});T(c,v,x,y+72,{s:fs,w:700})});
 }},
-{id:'linha',name:'Linha fina',draw(c,d){
-  const it=[['Distância',fD(d.km)+' km'],['Tempo',fT(d.sec)],['Ritmo',fP(d.pace)+' /km']];let x=60;
-  it.forEach(([l,v],i)=>{T(c,l,x,100,{s:28,w:500,a:.75});const w=T(c,v,x,168,{s:56,w:600});x+=w+40;if(i<2){ln(c,x,78,x,176,3,ink(),.55);x+=40}});
+{id:'linha',name:'Linha fina',cat:'num',draw(c,d,m){
+  const it=m.stats.slice(0,3);c.font=`600 56px ${F.s}`;
+  const tw=it.reduce((a,x)=>a+c.measureText(x[1]).width,0)+(it.length-1)*80,k=Math.min(1,960/tw),vs=56*k;let x=60;
+  it.forEach(([l,v],i)=>{T(c,l,x,100,{s:28,w:500,a:.75});const w=T(c,v,x,112+vs,{s:vs,w:600});x+=w+40*k;if(i<it.length-1){ln(c,x,78,x,124+vs,3,ink(),.55);x+=40*k}});
 }},
-{id:'coluna',name:'Coluna',draw(c,d){
-  let y=60;stats(d).slice(0,4).forEach(([l,v])=>{T(c,l.toUpperCase(),60,y+36,{s:32,w:700,col:acc2(),ls:2});T(c,v,56,y+186,{f:F.a,w:400,s:150});y+=240});
+{id:'coluna',name:'Coluna',cat:'num',draw(c,d,m){
+  let y=60;m.stats.slice(0,4).forEach(([l,v])=>{const s=fit(c,v,F.a,400,150,960);T(c,l.toUpperCase(),60,y+36,{s:32,w:700,col:acc2(),ls:2});T(c,v,56,y+40+s,{f:F.a,w:400,s});y+=90+s});
 }},
-{id:'crono',name:'Cronômetro',draw(c,d){
-  T(c,d.title,540,90,{s:42,w:600,al:'center',a:.85});
-  const s=fit(c,fT(d.sec),F.a,400,380,960);
-  T(c,fT(d.sec),540,110+s,{f:F.a,w:400,s,al:'center'});
-  T(c,`${fD(d.km)} KM   ·   ${fP(d.pace)} /KM`,540,110+s+90,{s:56,w:800,al:'center',col:acc2()});
+{id:'crono',name:'Cronômetro',cat:'num',need:d=>d.sec,draw(c,d,m){
+  T(c,d.title,540,90,{s:fit(c,d.title,F.s,600,42,960),w:600,al:'center',a:.85});
+  const s=fit(c,fT(d.sec),F.a,400,380,960);T(c,fT(d.sec),540,110+s,{f:F.a,w:400,s,al:'center'});
+  const sub=m.stats.filter(x=>x[2]!=='time').slice(0,2).map(x=>x[1]).join('   ·   ').toUpperCase()||m.word;
+  T(c,sub,540,110+s+90,{s:fit(c,sub,F.s,800,56,960),w:800,al:'center',col:acc2()});
 }},
-{id:'rota',name:'Rota + stats',need:d=>d.route,draw(c,d){
-  const p=proj(d.route,900,760),ox=(1080-p.w)/2,oy=60;
-  path(c,p.pts,ox,oy,12,ink());
-  const a=p.pts[0],b=p.pts[p.pts.length-1];dot(c,ox+a[0],oy+a[1],18,acc2());dot(c,ox+b[0],oy+b[1],12,ink());
-  const y=oy+p.h+110;
-  [['Distância',fD(d.km)+' km'],['Tempo',fT(d.sec)],['Ritmo',fP(d.pace)+'/km']].forEach(([l,v],i)=>{const x=200+i*340;T(c,l,x,y,{s:30,w:500,a:.8,al:'center'});T(c,v,x,y+70,{s:62,w:700,al:'center'})});
+{id:'cartao',name:'Cartão vidro',cat:'num',draw(c,d,m){
+  const st=m.stats.slice(0,4),rows=Math.max(1,Math.ceil(st.length/2)),h=140+rows*200,light=lum(ink())>.5;
+  const sh=[c.shadowColor,c.shadowBlur];c.shadowColor='transparent';c.shadowBlur=0;
+  rr(c,60,60,960,h,48);c.fillStyle=light?'rgba(10,10,10,.42)':'rgba(255,255,255,.62)';c.fill();
+  c.shadowColor=sh[0];c.shadowBlur=sh[1];
+  T(c,d.title,120,150,{s:fit(c,d.title,F.s,800,44,560),w:800});T(c,d.date,960,150,{s:30,w:500,al:'right',a:.8});
+  st.forEach(([l,v],i)=>{const x=120+(i%2)*440,y=250+Math.floor(i/2)*200;T(c,l,x,y,{s:30,w:500,a:.8});T(c,v,x,y+92,{s:fit(c,v,F.s,800,84,400),w:800})});
 }},
-{id:'rotasolo',name:'Só a rota',need:d=>d.route,draw(c,d){
-  const p=proj(d.route,860,900),ox=(1080-p.w)/2,oy=60;
-  path(c,p.pts,ox,oy,16,acc2());
-  T(c,`${fD(d.km)} km`,540,oy+p.h+110,{s:58,w:800,al:'center'});
-  T(c,d.date,540,oy+p.h+170,{s:34,w:500,al:'center',a:.8});
+{id:'selo',name:'Selo',cat:'num',draw(c,d,m){
+  const cx=540,cy=500,R=420,h=m.hero;
+  c.save();c.strokeStyle=ink();c.lineWidth=10;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.lineWidth=4;c.beginPath();c.arc(cx,cy,R-100,0,Math.PI*2);c.stroke();c.restore();
+  const str=`${d.title} • ${d.date} • ${m.word} • `.toUpperCase(),r=R-50,ch=[...str],len=ch.length;
+  const fs=Math.max(20,Math.min(50,2*Math.PI*r/len/.62));
+  c.font=`700 ${fs}px ${F.m}`;c.fillStyle=ink();c.textAlign='center';c.textBaseline='middle';
+  ch.forEach((x,i)=>{const a=-Math.PI/2+i/len*Math.PI*2;c.save();c.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(x,0,0);c.restore()});
+  c.textBaseline='alphabetic';
+  if(m.rest[0])T(c,m.rest[0][1],cx,cy-150,{s:fit(c,m.rest[0][1],F.s,700,46,440),w:700,al:'center'});
+  const s=fit(c,h.v,F.a,400,300,500);T(c,h.v,cx,cy+s*.42,{f:F.a,w:400,s,al:'center'});
+  if(h.s)T(c,h.s.toUpperCase(),cx,cy+s*.42+115,{s:60,w:800,al:'center',col:acc2(),ls:6});
 }},
-{id:'parciais',name:'Parciais',need:d=>d.splits.length>1,draw(c,d){
-  const sp=d.splits.slice(0,26),n=sp.length,rh=n>16?48:64,fs=n>16?28:34;
-  const ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps);
-  T(c,'Parciais',60,100,{s:56,w:800});T(c,`média ${fP(d.pace)}/km`,1020,100,{s:34,w:500,al:'right',a:.8});
-  sp.forEach((s,i)=>{const y=150+i*rh,w=220+(mx-s.p)/((mx-mn)||1)*520;
-    T(c,s.n,60,y+rh*.62,{s:fs,w:600,a:.85});
-    rr(c,170,y+rh*.18,w,rh*.56,rh*.28);c.fillStyle=s.p===mn?acc2():ink();c.globalAlpha=s.p===mn?1:.9;c.fill();c.globalAlpha=1;
-    T(c,fP(s.p),170+w+22,y+rh*.62,{s:fs,w:700});
-  });
+{id:'grade',name:'Grade',cat:'num',draw(c,d,m){
+  const st=m.stats.slice(0,4);while(st.length<4)st.push(st.length===3?['Data',d.date]:['Modalidade',SP[d.sport].n]);
+  ln(c,540,70,540,630,4,ink(),.85);ln(c,80,350,1000,350,4,ink(),.85);
+  st.forEach(([l,v],i)=>{const cx=i%2?810:270,cy=i<2?70:350;T(c,l,cx,cy+86,{s:30,w:600,al:'center',a:.8});const s=fit(c,v,F.a,400,120,420);T(c,v,cx,cy+90+s*1.05,{f:F.a,w:400,s,al:'center'})});
 }},
-{id:'recibo',name:'Recibo',draw(c,d){
-  const rows=[['DISTÂNCIA',fD(d.km)+' KM'],['TEMPO',fT(d.sec)],['RITMO MÉDIO',fP(d.pace)+'/KM']];
-  if(d.elev)rows.push(['ELEVAÇÃO',fN(d.elev)+' M']);if(d.hr)rows.push(['FC MÉDIA',fN(d.hr)+' BPM']);if(d.cal)rows.push(['CALORIAS',fN(d.cal)+' KCAL']);
-  const sp=d.splits.slice(0,14),x0=170,w=740,lh=46;
-  const h=60+50+44+44+40+rows.length*lh+40+(sp.length?sp.length*40+40:0)+90+50+130+60;
+{id:'ingresso',name:'Ingresso',cat:'num',draw(c,d,m){
+  const x=60,y=60,w=960,h=440,cut=700,on=onAcc(),hv=`${m.hero.v}${m.hero.s?' '+m.hero.s.toUpperCase():''}`;
+  rr(c,x,y,w,h,36);c.fillStyle=O.acc;c.fill();
+  c.save();c.globalCompositeOperation='destination-out';dot(c,x+cut,y,38,'#000');dot(c,x+cut,y+h,38,'#000');c.restore();
+  ln(c,x+cut,y+60,x+cut,y+h-60,4,on,.7,[14,12]);
+  T(c,m.word,x+56,y+86,{s:fit(c,m.word,F.s,800,32,cut-120),w:800,col:on,ls:4});
+  const s=fit(c,hv,F.a,400,210,cut-110);T(c,hv,x+52,y+100+s,{f:F.a,w:400,s,col:on});
+  T(c,d.date.toUpperCase(),x+56,y+h-50,{s:30,w:600,col:on,ls:2});
+  m.rest.slice(0,2).forEach(([l,v],i)=>{T(c,l.toUpperCase(),x+cut+50,y+110+i*160,{s:26,w:600,col:on,a:.85});T(c,v,x+cut+50,y+176+i*160,{s:fit(c,v,F.s,800,52,210),w:800,col:on})});
+}},
+{id:'recibo',name:'Recibo',cat:'num',draw(c,d,m){
+  const rows=m.stats.map(x=>[x[0].toUpperCase(),String(x[1]).toUpperCase()]);
+  let list=[];
+  if(SPL.includes(d.sport))list=d.splits.slice(0,14).map(s=>[`KM ${s.n.padStart(2,'0')}`,m.splitFmt(s.p)]);
+  if(d.sport==='hybrid')list=d.est.slice(0,16).map(s=>[s.name.toUpperCase().slice(0,24),s.t?fT(s.t):'']);
+  if(d.sport==='cross')list=d.wod.slice(0,12).map(s=>[s.toUpperCase().slice(0,32),'']);
+  const x0=170,w=740,lh=46,h=60+50+44+44+40+rows.length*lh+40+(list.length?list.length*40+40:0)+90+50+130+60;
   c.fillStyle='#fbfbf8';c.beginPath();c.moveTo(x0,60);
   for(let x=x0;x<x0+w;x+=20){c.lineTo(x+10,48);c.lineTo(x+20,60)}
   c.lineTo(x0+w,60+h);for(let x=x0+w;x>x0;x-=20){c.lineTo(x-10,72+h);c.lineTo(x-20,60+h)}c.closePath();c.fill();
   const K='#161616',o={f:F.m,col:K};let y=130;
-  T(c,'RECIBO DA CORRIDA',540,y,{...o,s:40,w:700,al:'center'});y+=50;
-  T(c,d.title.toUpperCase().slice(0,30),540,y,{...o,s:26,w:400,al:'center'});y+=40;
+  T(c,'RECIBO DO TREINO',540,y,{...o,s:40,w:700,al:'center'});y+=50;
+  T(c,`${m.word} · ${d.title.toUpperCase()}`.slice(0,34),540,y,{...o,s:26,w:400,al:'center'});y+=40;
   T(c,d.date.toUpperCase(),540,y,{...o,s:26,w:400,al:'center'});y+=30;
   const dash=()=>{ln(c,x0+40,y,x0+w-40,y,3,K,1,[10,10]);y+=46};dash();
-  rows.forEach(([a,b])=>{T(c,a,x0+40,y,{...o,s:28,w:400});T(c,b,x0+w-40,y,{...o,s:28,w:700,al:'right'});y+=lh});
+  rows.forEach(([a,b])=>{T(c,a,x0+40,y,{...o,s:28,w:400});T(c,b.slice(0,22),x0+w-40,y,{...o,s:28,w:700,al:'right'});y+=lh});
   y-=6;dash();
-  if(sp.length){sp.forEach(s=>{T(c,`KM ${s.n.padStart(2,'0')}`,x0+40,y,{...o,s:24,w:400});T(c,fP(s.p),x0+w-40,y,{...o,s:24,w:400,al:'right'});y+=40});y-=6;dash()}
-  y+=14;T(c,'TOTAL',x0+40,y,{...o,s:46,w:700});T(c,fT(d.sec),x0+w-40,y,{...o,s:46,w:700,al:'right'});y+=56;
+  if(list.length){list.forEach(([a,b])=>{T(c,a,x0+40,y,{...o,s:24,w:400});if(b)T(c,b,x0+w-40,y,{...o,s:24,w:400,al:'right'});y+=40});y-=6;dash()}
+  y+=14;const tot=d.sec?fT(d.sec):m.hero.v;T(c,'TOTAL',x0+40,y,{...o,s:46,w:700});T(c,tot,x0+w-40,y,{...o,s:fit(c,tot,F.m,700,46,440),w:700,al:'right'});y+=56;
   T(c,'OBRIGADO, VOLTE AMANHÃ',540,y,{...o,s:24,w:400,al:'center'});y+=30;
   let seed=Math.round(d.km*1000+d.sec)||7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   c.fillStyle=K;for(let x=x0+90;x<x0+w-90;){const bw=2+Math.floor(rnd()*7);c.fillRect(x,y,bw,90);x+=bw+2+Math.floor(rnd()*6)}
 }},
-{id:'altimetria',name:'Altimetria',need:d=>d.prof&&d.prof.length>2,draw(c,d){
+/* ----- mapa e gráficos ----- */
+{id:'rota',name:'Rota + stats',cat:'map',sp:DIST,need:d=>d.route,draw(c,d,m){
+  const p=proj(d.route,900,760),ox=(1080-p.w)/2,oy=60;
+  path(c,p.pts,ox,oy,12,ink());
+  const a=p.pts[0],b=p.pts[p.pts.length-1];dot(c,ox+a[0],oy+a[1],18,acc2());dot(c,ox+b[0],oy+b[1],12,ink());
+  const y=oy+p.h+110;
+  m.stats.slice(0,3).forEach(([l,v],i)=>{const x=200+i*340;T(c,l,x,y,{s:30,w:500,a:.8,al:'center'});T(c,v,x,y+70,{s:fit(c,v,F.s,700,62,320),w:700,al:'center'})});
+}},
+{id:'rotasolo',name:'Só a rota',cat:'map',sp:DIST,need:d=>d.route,draw(c,d,m){
+  const p=proj(d.route,860,900),ox=(1080-p.w)/2,oy=60;
+  path(c,p.pts,ox,oy,16,acc2());
+  T(c,d.km?`${fD(d.km)} km`:m.hero.v,540,oy+p.h+110,{s:58,w:800,al:'center'});
+  T(c,d.date,540,oy+p.h+170,{s:34,w:500,al:'center',a:.8});
+}},
+{id:'altimetria',name:'Altimetria',cat:'map',sp:DIST,need:d=>d.prof&&d.prof.length>2,draw(c,d,m){
   T(c,`${fD(d.km)} km`,60,110,{s:72,w:800});T(c,`+${fN(d.elev)} m`,1020,110,{s:72,w:800,al:'right',col:acc2()});
-  T(c,'distância',60,160,{s:30,w:500,a:.75});T(c,'ganho de elevação',1020,160,{s:30,w:500,al:'right',a:.75});
-  const pr=d.prof,d1=pr[pr.length-1][0]||1,es=pr.map(p=>p[1]),mn=Math.min(...es),mx=Math.max(...es),bx=60,by=220,bw=960,bh=300;
+  T(c,'distância',60,160,{s:30,w:500,a:.75});T(c,d.sport==='trail'?'desnível positivo':'ganho de elevação',1020,160,{s:30,w:500,al:'right',a:.75});
+  const pr=d.prof,d1=pr[pr.length-1][0]||1,es=pr.map(p=>p[1]),mn=Math.min(...es),mx=Math.max(...es),bx=60,by=220,bw=960,bh=d.sport==='trail'?420:300;
   const X=v=>bx+v/d1*bw,Y=e=>by+bh-(e-mn)/((mx-mn)||1)*bh*.9;
   c.beginPath();c.moveTo(bx,by+bh);pr.forEach(([x,e])=>c.lineTo(X(x),Y(e)));c.lineTo(bx+bw,by+bh);c.closePath();
   c.fillStyle=ink();c.globalAlpha=.28;c.fill();c.globalAlpha=1;
@@ -365,56 +508,139 @@ const TPL=[
   ln(c,bx,by+bh,bx+bw,by+bh,3,ink(),.8);
   T(c,`${fN(mx)} m máx`,60,by+bh+56,{s:28,w:500,a:.8});T(c,`${fN(mn)} m mín`,1020,by+bh+56,{s:28,w:500,al:'right',a:.8});
 }},
-{id:'cartao',name:'Cartão vidro',draw(c,d){
-  const st=stats(d).slice(0,4),rows=Math.ceil(st.length/2),h=140+rows*200,light=lum(ink())>.5;
-  noShadow(c,()=>{rr(c,60,60,960,h,48);c.fillStyle=light?'rgba(10,10,10,.42)':'rgba(255,255,255,.62)';c.fill()});
-  T(c,d.title,120,150,{s:44,w:800});T(c,d.date,960,150,{s:30,w:500,al:'right',a:.8});
-  st.forEach(([l,v],i)=>{const x=120+(i%2)*440,y=250+Math.floor(i/2)*200;T(c,l,x,y,{s:30,w:500,a:.8});T(c,v,x,y+92,{s:84,w:800})});
+{id:'parciais',name:'Parciais',cat:'map',sp:SPL,need:d=>d.splits.length>1,draw(c,d,m){
+  const sp=d.splits.slice(0,26),n=sp.length,rh=n>16?48:64,fs=n>16?28:34;
+  const ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps);
+  T(c,'Parciais',60,100,{s:56,w:800});if(m.rate)T(c,`média ${m.rate}`,1020,100,{s:34,w:500,al:'right',a:.8});
+  sp.forEach((s,i)=>{const y=150+i*rh,w=220+(mx-s.p)/((mx-mn)||1)*500;
+    T(c,s.n,60,y+rh*.62,{s:fs,w:600,a:.85});
+    rr(c,170,y+rh*.18,w,rh*.56,rh*.28);c.fillStyle=s.p===mn?acc2():ink();c.globalAlpha=s.p===mn?1:.9;c.fill();c.globalAlpha=1;
+    T(c,m.splitFmt(s.p),170+w+22,y+rh*.62,{s:fs,w:700});
+  });
 }},
-{id:'selo',name:'Selo',draw(c,d){
-  const cx=540,cy=500,R=420;
-  c.save();c.strokeStyle=ink();c.lineWidth=10;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.lineWidth=4;c.beginPath();c.arc(cx,cy,R-100,0,Math.PI*2);c.stroke();c.restore();
-  const str=`${d.title} • ${d.date} • ${fT(d.sec)} • `.toUpperCase(),r=R-50,len=[...str].length;
-  const fs=Math.max(22,Math.min(50,2*Math.PI*r/len/.62));
-  c.font=`700 ${fs}px ${F.m}`;c.fillStyle=ink();c.textAlign='center';c.textBaseline='middle';
-  [...str].forEach((ch,i)=>{const a=-Math.PI/2+i/len*Math.PI*2;c.save();c.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(ch,0,0);c.restore()});
-  c.textBaseline='alphabetic';
-  T(c,`${fP(d.pace)} /km`,cx,cy-150,{s:46,w:700,al:'center'});
-  const s=fit(c,fD(d.km,1),F.a,400,300,500);T(c,fD(d.km,1),cx,cy+s*.42,{f:F.a,w:400,s,al:'center'});
-  T(c,'KM',cx,cy+s*.42+115,{s:60,w:800,al:'center',col:acc2(),ls:6});
-}},
-{id:'revista',name:'Revista',draw(c,d){
-  T(c,d.date.toUpperCase(),60,90,{s:30,w:600,ls:3,a:.85});
-  c.font=`italic 400 150px ${F.r}`;const L=wrap(c,d.title,960).slice(0,3);let y=90;
-  L.forEach(l=>{y+=140;T(c,l,56,y,{f:F.r,w:400,s:150,it:true})});
-  y+=40;ln(c,60,y,1020,y,3,ink(),.7);y+=220;
-  T(c,`${fD(d.km,1)} km`,52,y,{f:F.r,w:400,s:230});y+=90;
-  T(c,`em ${fT(d.sec)}, a ${fP(d.pace)} por km`,60,y,{f:F.r,w:400,s:64,it:true,col:acc2()});
-}},
-{id:'ritmo',name:'Curva de ritmo',need:d=>d.splits.length>1,draw(c,d){
+{id:'ritmo',name:'Curva de ritmo',cat:'map',sp:SPL,need:d=>d.splits.length>1,draw(c,d,m){
   const sp=d.splits,ps=sp.map(s=>s.p),mn=Math.min(...ps),mx=Math.max(...ps),bx=90,by=200,bw=900,bh=360;
-  T(c,'Ritmo por km',60,100,{s:56,w:800});T(c,`média ${fP(d.pace)}/km`,1020,100,{s:34,w:500,al:'right',a:.8});
+  T(c,m.spd?'Velocidade por km':'Ritmo por km',60,100,{s:56,w:800});if(m.rate)T(c,`média ${m.rate}`,1020,100,{s:34,w:500,al:'right',a:.8});
   const X=i=>bx+i/((sp.length-1)||1)*bw,Y=p=>by+(p-mn)/((mx-mn)||1)*bh;
   ln(c,60,by+bh+40,1020,by+bh+40,3,ink(),.5);
   c.beginPath();ps.forEach((p,i)=>i?c.lineTo(X(i),Y(p)):c.moveTo(X(i),Y(p)));c.strokeStyle=ink();c.lineWidth=7;c.lineJoin='round';c.stroke();
   ps.forEach((p,i)=>{const best=p===mn;dot(c,X(i),Y(p),best?18:10,best?acc2():ink());if(sp.length<=16||i%2===0)T(c,sp[i].n,X(i),by+bh+88,{s:26,w:500,al:'center',a:.75})});
-  const bi=ps.indexOf(mn);T(c,fP(mn),X(bi),Y(mn)-36,{s:36,w:800,al:'center',col:acc2()});
+  const bi=ps.indexOf(mn);T(c,m.splitFmt(mn),X(bi),Y(mn)-36,{s:36,w:800,al:'center',col:acc2()});
 }},
-{id:'ingresso',name:'Ingresso',draw(c,d){
-  const x=60,y=60,w=960,h=440,cut=700,on=onAcc();
-  rr(c,x,y,w,h,36);c.fillStyle=O.acc;c.fill();
-  c.save();c.globalCompositeOperation='destination-out';dot(c,x+cut,y,38,'#000');dot(c,x+cut,y+h,38,'#000');c.restore();
-  ln(c,x+cut,y+60,x+cut,y+h-60,4,on,.7,[14,12]);
-  T(c,'CORRIDA',x+56,y+86,{s:32,w:800,col:on,ls:4});
-  const s=fit(c,`${fD(d.km)} KM`,F.a,400,210,cut-110);T(c,`${fD(d.km)} KM`,x+52,y+100+s,{f:F.a,w:400,s,col:on});
-  T(c,d.date.toUpperCase(),x+56,y+h-50,{s:30,w:600,col:on,ls:2});
-  T(c,'TEMPO',x+cut+50,y+110,{s:26,w:600,col:on,a:.85});T(c,fT(d.sec),x+cut+50,y+176,{s:52,w:800,col:on});
-  T(c,'RITMO',x+cut+50,y+270,{s:26,w:600,col:on,a:.85});T(c,fP(d.pace),x+cut+50,y+336,{s:52,w:800,col:on});
+/* ----- da modalidade ----- */
+{id:'wod',name:'Quadro do WOD',cat:'sp',sp:['cross'],need:d=>d.wod.length||d.res,draw(c,d,m){
+  let y=130;
+  T(c,'WOD',100,y,{s:40,w:800,col:acc2(),ls:4});T(c,d.date.toUpperCase(),980,y,{s:30,w:600,al:'right',a:.8});
+  const tt=d.title.toUpperCase(),ts=fit(c,tt,F.a,400,170,880);y+=ts+20;T(c,tt,100,y,{f:F.a,w:400,s:ts});
+  if(d.res){y+=80;T(c,d.res,100,y,{s:fit(c,d.res,F.s,800,56,880),w:800,col:acc2()})}
+  y+=30;d.wod.slice(0,10).forEach(l=>{y+=78;T(c,l,100,y,{f:F.h,w:600,s:fit(c,l,F.h,600,68,880)})});
+  y+=50;ln(c,100,y,980,y,3,ink(),.6);y+=70;
+  const st=m.stats.filter(x=>x[2]!=='res').slice(0,3);
+  st.forEach(([l,v],i)=>{const x=100+i*300;T(c,l,x,y,{s:28,w:500,a:.8});T(c,v,x,y+64,{s:fit(c,v,F.s,700,56,280),w:700})});
+  y+=110;c.save();c.strokeStyle=ink();c.lineWidth=6;rr(c,50,50,980,y-50,40);c.stroke();c.restore();
 }},
-{id:'grade',name:'Grade',draw(c,d){
-  const st=stats(d).slice(0,4);while(st.length<4)st.push(['Data',d.date]);
-  ln(c,540,70,540,630,4,ink(),.85);ln(c,80,350,1000,350,4,ink(),.85);
-  st.forEach(([l,v],i)=>{const cx=i%2?810:270,cy=i<2?70:350;T(c,l,cx,cy+86,{s:30,w:600,al:'center',a:.8});const s=fit(c,v,F.a,400,120,420);T(c,v,cx,cy+90+s*1.05,{f:F.a,w:400,s,al:'center'})});
+{id:'estacoes',name:'Estações',cat:'sp',sp:['hybrid'],need:d=>d.est.length,draw(c,d,m){
+  T(c,m.word,60,90,{s:34,w:800,col:acc2(),ls:4});
+  T(c,d.title,60,160,{s:fit(c,d.title,F.s,800,60,560),w:800});
+  if(d.sec){const s=fit(c,fT(d.sec),F.a,400,130,400);T(c,fT(d.sec),1020,170,{f:F.a,w:400,s,al:'right'})}
+  const es=d.est.slice(0,16),rh=es.length>10?62:76,fs=es.length>10?32:38;let y=230;
+  const best=Math.min(...es.filter(e=>!/^run\b|corrida/i.test(e.name)&&e.t).map(e=>e.t));
+  es.forEach((e,i)=>{
+    const run=/^run\b|corrida/i.test(e.name);
+    ln(c,60,y,1020,y,2,ink(),.3);
+    T(c,String(i+1).padStart(2,'0'),60,y+rh*.66,{f:F.m,s:fs-6,w:700,a:.6});
+    T(c,e.name,150,y+rh*.66,{s:fit(c,e.name,F.s,run?500:700,fs,640),w:run?500:700,a:run?.8:1});
+    if(e.t)T(c,fT(e.t),1020,y+rh*.66,{s:fs,w:800,al:'right',col:!run&&e.t===best?acc2():ink()});
+    y+=rh;
+  });
+  ln(c,60,y,1020,y,2,ink(),.3);
+}},
+/* ----- texto ----- */
+{id:'frase',name:'Manchete',cat:'txt',draw(c,d,m){
+  let y=40;m.phrase.forEach((l,i,a)=>{const s=fit(c,l,F.a,400,260,960);y+=s*.98;const last=i===a.length-1;
+    T(c,l,60,y,{f:F.a,w:400,s,col:last?acc2():ink(),stroke:i%2===1?6:0});y+=10});
+}},
+{id:'contorno',name:'Contorno',cat:'txt',draw(c,d,m){
+  const h=m.hero,s=fit(c,h.v,F.a,400,600,950),y0=40+s;
+  T(c,h.v,64,y0,{f:F.a,w:400,s,stroke:8});
+  T(c,h.u,68,y0+90,{s:54,w:800,col:acc2(),ls:4});
+  const sub=m.rest.slice(0,3).map(x=>x[1]).join('  /  ');if(sub)T(c,sub,68,y0+170,{s:fit(c,sub,F.s,600,50,950),w:600});
+}},
+{id:'diario',name:'Diário',cat:'txt',draw(c,d,m){
+  T(c,`${SP[d.sport].n.toLowerCase()} · ${d.date}`,60,100,{f:F.h,w:600,s:58,a:.85});
+  c.font=`600 92px ${F.h}`;const L=wrap(c,d.note||d.title,960).slice(0,5);let y=110;
+  L.forEach(l=>{y+=96;T(c,l,60,y,{f:F.h,w:600,s:92})});
+  y+=34;c.save();c.strokeStyle=acc2();c.lineWidth=8;c.lineCap='round';c.beginPath();for(let x=60;x<=600;x+=6){const yy=y+Math.sin(x/22)*8;x===60?c.moveTo(x,yy):c.lineTo(x,yy)}c.stroke();c.restore();
+  const st=m.stats.slice(0,3).map(x=>x[1]).join('  ·  ');y+=100;
+  T(c,st,60,y,{f:F.h,w:600,s:fit(c,st,F.h,600,72,960)});
+}},
+{id:'terminal',name:'Terminal',cat:'txt',draw(c,d,m){
+  const fs=40,lh=60;let y=100;
+  T(c,'$',60,y,{f:F.m,s:fs,w:700,col:acc2()});T(c,`treino --${plain(SP[d.sport].n).replace(/\s+/g,'-')}`,110,y,{f:F.m,s:fs,w:700});
+  y+=lh*1.3;
+  const rows=[['data',d.date],...m.stats.slice(0,6).map(x=>[plain(x[0]).replace(/\s+/g,'_'),x[1]])];
+  rows.forEach(([l,v])=>{T(c,'>',60,y,{f:F.m,s:fs,w:400,a:.55});T(c,l,110,y,{f:F.m,s:fs,w:400,a:.75});T(c,v,470,y,{f:F.m,s:fit(c,v,F.m,700,fs,550),w:700});y+=lh});
+  y+=lh*.3;T(c,'$',60,y,{f:F.m,s:fs,w:700,col:acc2()});c.fillStyle=acc2();c.fillRect(110,y-fs*.8,fs*.6,fs*.95);
+}},
+{id:'cardapio',name:'Cardápio',cat:'txt',draw(c,d,m){
+  T(c,d.title,540,150,{f:F.r,w:400,s:fit(c,d.title,F.r,400,120,940,true),it:true,al:'center'});
+  T(c,`${m.word} · ${d.date.toUpperCase()}`,540,215,{s:28,w:600,al:'center',ls:3,a:.8});
+  ln(c,440,260,640,260,3,ink(),.7);
+  let y=350;m.stats.slice(0,7).forEach(([l,v])=>{
+    const lw=T(c,l,100,y,{f:F.r,w:400,s:56}),vw=T(c,v,980,y,{f:F.r,w:400,s:56,al:'right'});
+    c.globalAlpha=.6;for(let x=100+lw+22;x<980-vw-22;x+=18)dot(c,x,y-8,3,ink());c.globalAlpha=1;y+=82});
+}},
+{id:'etiquetas',name:'Etiquetas',cat:'txt',draw(c,d,m){
+  const items=[[m.word,'',1],...m.stats.slice(0,6).map(x=>[x[0],x[1],0]),['',d.date,0]];
+  let x=60,y=60;const H=96,G=18;
+  items.forEach(([l,v,first])=>{
+    c.font=`500 34px ${F.s}`;const lw=l?c.measureText(l).width:0;c.font=`800 40px ${F.s}`;const vw=v?c.measureText(v).width:0;
+    const w=36*2+lw+vw+(l&&v?14:0);if(x+w>1020){x=60;y+=H+G}
+    rr(c,x,y,w,H,H/2);
+    if(first){c.fillStyle=O.acc;c.fill();T(c,l,x+36,y+H*.64,{s:34,w:800,col:onAcc(),ls:2})}
+    else{c.strokeStyle=ink();c.lineWidth=4;c.stroke();if(l)T(c,l,x+36,y+H*.64,{s:34,w:500,a:.8});if(v)T(c,v,x+36+lw+(l?14:0),y+H*.64,{s:40,w:800})}
+    x+=w+G;
+  });
+}},
+{id:'vertical',name:'Vertical',cat:'txt',draw(c,d,m){
+  const h=m.hero,fs=fit(c,h.v,F.a,400,330,900);
+  c.save();c.translate(60+fs*.78,60+900);c.rotate(-Math.PI/2);T(c,h.v,0,0,{f:F.a,w:400,s:fs});c.restore();
+  const x0=60+fs*.78+60;let y=110;
+  T(c,m.word,x0,y,{s:fit(c,m.word,F.s,800,36,1020-x0),w:800,col:acc2(),ls:4});y+=40;
+  if(h.s){y+=60;T(c,h.u,x0,y,{s:fit(c,h.u,F.s,800,44,1020-x0),w:800})}
+  m.rest.slice(0,4).forEach(([l,v])=>{y+=80;T(c,l,x0,y,{s:30,w:500,a:.8});y+=86;T(c,v,x0,y,{s:fit(c,v,F.s,800,76,1020-x0),w:800})});
+}},
+{id:'citacao',name:'Citação',cat:'txt',draw(c,d,m){
+  T(c,'“',40,300,{f:F.r,w:400,s:340,col:acc2()});
+  c.font=`italic 400 96px ${F.r}`;const L=wrap(c,d.note||d.title,940).slice(0,5);let y=290;
+  L.forEach(l=>{y+=100;T(c,l,70,y,{f:F.r,w:400,s:96,it:true})});
+  y+=60;ln(c,70,y,300,y,4,ink(),.8);y+=70;
+  T(c,`${m.word} · ${d.date.toUpperCase()}`,70,y,{s:30,w:600,ls:3,a:.85});y+=70;
+  const st=m.stats.slice(0,3).map(x=>x[1]).join('  ·  ');T(c,st,70,y,{s:fit(c,st,F.s,700,48,940),w:700});
+}},
+{id:'calendario',name:'Calendário',cat:'txt',draw(c,d,m){
+  const dm=d.date.match(/(\d{1,2})\s+([a-zç]+)\.?\s+(\d{4})/i),now=new Date();
+  const day=dm?dm[1]:String(now.getDate()),mon=(dm?dm[2]:MES[now.getMonth()]).toUpperCase(),yr=dm?dm[3]:String(now.getFullYear());
+  const dw=T(c,day,56,440,{f:F.a,w:400,s:420});const x=56+dw+40;
+  T(c,mon,x,250,{s:fit(c,mon,F.s,800,120,1020-x),w:800});T(c,yr,x,340,{s:70,w:500,a:.8});T(c,m.word,x,432,{s:fit(c,m.word,F.s,800,40,1020-x),w:800,col:acc2(),ls:4});
+  ln(c,60,500,1020,500,4,ink(),.8);
+  m.stats.slice(0,3).forEach(([l,v],i)=>{const xx=60+i*330;T(c,l,xx,570,{s:30,w:500,a:.8});T(c,v,xx,642,{s:fit(c,v,F.s,700,64,300),w:700})});
+}},
+{id:'assinatura',name:'Assinatura',cat:'txt',draw(c,d,m){
+  let y=100;const ww=T(c,m.word,540,y,{s:40,w:800,al:'center',ls:8});
+  ln(c,60,y-14,540-ww/2-34,y-14,3,ink(),.8);ln(c,540+ww/2+34,y-14,1020,y-14,3,ink(),.8);
+  const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s:''}`,s=fit(c,hv,F.s,800,170,960);y+=40+s;T(c,hv,540,y,{s,w:800,al:'center'});
+  const sub=m.rest.slice(0,3).map(x=>x[1]).join('   ·   ');if(sub){y+=80;T(c,sub,540,y,{s:fit(c,sub,F.s,500,44,960),w:500,al:'center',a:.9})}
+  y+=64;T(c,d.date,540,y,{s:32,w:600,al:'center',col:acc2()});
+}},
+{id:'revista',name:'Revista',cat:'txt',draw(c,d,m){
+  T(c,`${m.word} · ${d.date.toUpperCase()}`,60,90,{s:30,w:600,ls:3,a:.85});
+  c.font=`italic 400 150px ${F.r}`;const L=wrap(c,d.title,960).slice(0,3);let y=90;
+  L.forEach(l=>{y+=140;T(c,l,56,y,{f:F.r,w:400,s:150,it:true})});
+  y+=40;ln(c,60,y,1020,y,3,ink(),.7);
+  const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s:''}`,s=fit(c,hv,F.r,400,230,960);y+=s*.95;
+  T(c,hv,52,y,{f:F.r,w:400,s});y+=90;
+  const sub=m.rest.slice(0,2).map(x=>x[1]).join(' · ');if(sub)T(c,sub,60,y,{f:F.r,w:400,s:fit(c,sub,F.r,400,64,960,true),it:true,col:acc2()});
 }}
 ];
 
@@ -426,10 +652,10 @@ function trim(cv,p=28){
   x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
   const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,-x0,-y0);return o;
 }
-function renderOne(t,d){
+function renderOne(t,d,m){
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1900;const c=cv.getContext('2d');
   if(O.shadow&&lum(ink())>.5){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
-  t.draw(c,d);return trim(cv);
+  t.draw(c,d,m);return trim(cv);
 }
 function place(w,h){
   let s=1;if(h>1920*.8)s=1920*.8/h;if(w*s>1000)s=1000/w;
@@ -441,11 +667,13 @@ const frameBg=()=>photo?`url("${photo.src}")`:lum(ink())>.5?'linear-gradient(165
 async function render(){
   if(busy){again=true;return}busy=true;
   $('#status').textContent='Gerando…';
-  const d=data(),g=$('#grid'),locked=[];g.innerHTML='';
+  const d=data(),m=M(d),g=$('#grid'),locked=[];g.innerHTML='';
   document.documentElement.style.setProperty('--fbg',frameBg());
   for(const t of TPL){
+    if(t.sp&&!t.sp.includes(d.sport))continue;
+    if(O.cat!=='all'&&t.cat!==O.cat)continue;
     if(t.need&&!t.need(d)){locked.push(t.name);continue}
-    let cv;try{cv=renderOne(t,d)}catch(e){console.error(t.id,e);continue}
+    let cv;try{cv=renderOne(t,d,m)}catch(e){console.error(t.id,e);continue}
     OUT[t.id]=cv;
     const r=place(cv.width,cv.height),card=document.createElement('div');card.className='card';
     card.innerHTML=`<h3></h3><div class="frame"><img alt=""></div><div class="row"><button type="button" class="p" data-a="copy">Copiar</button><button type="button" data-a="png">Baixar PNG</button></div>${photo?'<div class="row"><button type="button" data-a="story">Story pronto</button></div>':''}`;
@@ -455,8 +683,9 @@ async function render(){
     card.dataset.id=t.id;g.appendChild(card);
     await new Promise(res=>setTimeout(res));
   }
-  $('#locked').textContent=locked.length?`Envie um GPX ou cole as parciais para liberar: ${locked.join(', ')}.`:'';
-  $('#status').textContent=`${g.children.length} modelos · PNG transparente de até 1080 px`;
+  const why=d.sport==='cross'?'Preencha os movimentos ou o resultado para liberar':d.sport==='hybrid'?'Preencha as estações ou envie um GPX para liberar':'Envie um GPX ou um print das parciais para liberar';
+  $('#locked').textContent=locked.length?`${why}: ${locked.join(', ')}.`:'';
+  $('#status').textContent=`${g.children.length} modelos de ${SP[d.sport].n.toLowerCase()} · PNG transparente`;
   busy=false;if(again){again=false;render()}
 }
 const later=()=>{clearTimeout(timer);timer=setTimeout(()=>{save();render()},300)};
@@ -482,7 +711,7 @@ $('#grid').addEventListener('click',async e=>{
       await navigator.clipboard.write([new ClipboardItem({'image/png':blob(cv)})]);
       toast('Figurinha copiada. Abra o story e cole.');
     }else if(a==='png'){
-      const bl=await blob(cv),n=`corrida-${id}.png`;
+      const bl=await blob(cv),n=`treino-${id}.png`;
       if(!DL)try{if(await share(bl,n))return}catch(_){}
       await download(bl,n);toast('PNG baixado.');
     }else if(a==='story'){
@@ -492,11 +721,6 @@ $('#grid').addEventListener('click',async e=>{
     }
   }catch(err){toast(a==='copy'?'O navegador bloqueou a cópia. Segure a figurinha e escolha Copiar ou Salvar.':'Não deu para baixar aqui. Segure a figurinha e escolha Salvar imagem.')}
 });
-
-/* ---------- entradas ---------- */
-const save=()=>{try{const o={};IDS.forEach(k=>o[k]=$('#'+k).value);localStorage.setItem('rs-v1',JSON.stringify({f:o,O}))}catch(_){}};
-function apply(o){if(!Object.keys(o).length)return false;if(GEO.sample){GEO.route=GEO.prof=null;GEO.sample=false}if(o.km&&!o.ritmo)$('#ritmo').value='';fill(o);$('#sampleTag').hidden=true;later();return true}
-$('#raw').addEventListener('input',()=>{apply(parseText($('#raw').value))});
 
 /* ---------- colar do Strava (imagem com OCR) ---------- */
 const say=m=>{$('#ocr').textContent=m};
@@ -521,13 +745,13 @@ async function prep(b){
 async function readImage(b){
   try{
     const w=await worker();say('Lendo os números…');
-    const {data}=await w.recognize(await prep(b));
-    const txt=data.text.trim();$('#raw').value=txt;
-    if(apply(parseText(txt))){say('Pronto. Confira os dados abaixo e escolha o modelo.');toast('Atividade lida.')}
-    else say('Não encontrei os números nessa imagem. Tente um print da tela da atividade ou digite os dados.');
+    const {data:r}=await w.recognize(await prep(b));
+    const txt=r.text.trim();
+    if(newAct(parseText(txt))){$('#raw').value=txt;say(`Pronto: treino de ${SP[O.sport].n.toLowerCase()}. Se a modalidade estiver errada, toque na certa lá em cima.`);toast('Treino lido.')}
+    else{$('#raw').value=txt;say('Não encontrei os números nessa imagem. Tente um print da tela do treino ou digite os dados.')}
   }catch(err){console.error(err);say('Não consegui ler a imagem. Confira a internet e tente de novo.')}
 }
-async function readText(t){$('#raw').value=t;if(apply(parseText(t)))say('Pronto. Confira os dados abaixo.');else say('Não encontrei números nesse texto.')}
+function readText(t){$('#raw').value=t;if(newAct(parseText(t)))say('Pronto. Confira os dados abaixo.');else say('Não encontrei números nesse texto.')}
 $('#pasteBtn').addEventListener('click',async()=>{
   worker().catch(()=>{});
   try{
@@ -537,38 +761,56 @@ $('#pasteBtn').addEventListener('click',async()=>{
     say('A área de transferência está vazia. No Strava, toque em Compartilhar e depois em Copiar.');
   }catch(err){say('O navegador não liberou a leitura. Segure a área tracejada e escolha Colar.');$('#pz').focus()}
 });
+const PZ='Se o botão não funcionar, segure aqui e escolha Colar.';
 $('#pz').addEventListener('paste',e=>{
   e.preventDefault();const cd=e.clipboardData;if(!cd)return;
   const img=[...cd.items].find(i=>i.type.startsWith('image/'));
   if(img)return readImage(img.getAsFile());
   const t=cd.getData('text/plain');if(t)readText(t);
 });
-$('#pz').addEventListener('input',()=>{$('#pz').textContent='Se o botão não funcionar, segure aqui e escolha Colar.'});
+$('#pz').addEventListener('input',()=>{$('#pz').textContent=PZ});
 $('#shot').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f);e.target.value=''});
-IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{$('#sampleTag').hidden=true;later()}));
-$('#km').addEventListener('input',()=>{$('#ritmo').value=''});
-$('#tempo').addEventListener('input',()=>{$('#ritmo').value=''});
+
+/* ---------- entradas ---------- */
+const save=()=>{try{const o={};IDS.forEach(k=>o[k]=$('#'+k).value);localStorage.setItem('rs-v2',JSON.stringify({f:o,O,sample:isSample}))}catch(_){}};
+$('#raw').addEventListener('change',()=>{const t=$('#raw').value;if(t.trim())newAct(parseText(t))});
+IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{if(isSample){isSample=false;$('#sampleTag').hidden=true;if(!['km','tempo','ritmo'].includes(k)){}}later()}));
+$('#km').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
+$('#tempo').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
+$('#clear').addEventListener('click',()=>{blank();isSample=false;$('#sampleTag').hidden=true;$('#raw').value='';say('');$('#data').value=fDate(new Date());later()});
 $('#gpx').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const o=parseGPX(await f.text());$('#ritmo').value='';fill(o);$('#sampleTag').hidden=true;toast('GPX lido: rota, altimetria e parciais prontas.');later()}
-  catch(err){toast('Não consegui ler esse GPX.')}
+  try{
+    const g=parseGPX(await f.text());
+    if(isSample)newAct(g.o,g);else{GEO.route=g.route;GEO.prof=g.prof;if(g.o.sport)setSport(g.o.sport,{sample:false});$('#ritmo').value='';$('#vel').value='';fill(g.o);later()}
+    toast('GPX lido: rota, altimetria e parciais prontas.');
+  }catch(err){toast('Não consegui ler esse GPX.')}
+  e.target.value='';
 });
 $('#photo').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{photo=im;render()};im.src=r.result};r.readAsDataURL(f);
 });
-$('#ink').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.ink=b.dataset.v;$('#ink').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));later()});
+$('#sport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSport(b.dataset.v);later()});
+$('#ink').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.ink=b.dataset.v;$$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x===b));later()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.cat=b.dataset.v;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#acc').addEventListener('input',e=>{O.acc=e.target.value;later()});
 $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
 
 /* ---------- início ---------- */
-let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v1')||'null')}catch(_){}
-fill(sample());
-if(saved&&saved.f){IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});Object.assign(O,saved.O||{});GEO.route=GEO.prof=null;GEO.sample=false;$('#sampleTag').hidden=true}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v2')||'null')}catch(_){}
+if(saved&&saved.f&&!saved.sample){
+  Object.assign(O,saved.O||{});isSample=false;setSport(O.sport,{sample:false});
+  IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});$('#sampleTag').hidden=true;
+}else{
+  if(saved&&saved.O)Object.assign(O,saved.O);
+  setSport(O.sport,{sample:false});loadSample(O.sport);
+}
 $('#acc').value=O.acc;$('#shadow').checked=O.shadow;$('#pos').value=O.pos;
-$('#ink').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.ink));
-const fonts=['400 100px Anton','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
+$$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.ink));
+$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.cat));
+const fonts=['400 100px Anton','600 100px Caveat','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
 Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(render);
 }
 </script>
