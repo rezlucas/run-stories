@@ -60,6 +60,10 @@ f.onload=async()=>{
     gpxmapa:['run',run.f,{...run.geo,map:MR}],
     ridemapa:['ride',S('ride').f,{...S('ride').geo,map:MR}],
     trailmapa:['trail',S('trail').f,{map:MS,rimg:MS&&MS.mask,rimgT:MS&&MS.T}],
+    wodlongo:['cross',{titulo:'Chipper de sábado com nome comprido para testar',tempo:'38:20',res:'For time',wod:'Remo 1000 m  4:05\nWall ball 50 repetições com bola de 9 kg  3:40\nKettlebell swing 40  3:25\nBox jump 30  2:55\nBurpee 30  3:10\nPull-up 40  3:35\nThruster 30  3:40\nDouble under 100  2:10\nToes to bar 30  2:45\nLunge 40  3:05\nDeadlift 20  2:30\nBike 2 km  4:20'},{}],
+    wodsemtempo:['cross',{titulo:'Treino de força',wod:'Back squat 5x5\nPush press 5x3\nRemo'},{}],
+    wodum:['cross',{titulo:'Murph',tempo:'48:12',wod:'Murph completo  48:12'},{}],
+    hybridmeio:['hybrid',{titulo:'Treino de estações',tempo:'32:40',est:'Run 1  4:40\nSkiErg 1000 m  4:25\nRun 2  4:52\nSled push 50 m  3:10\nRun 3\nWall balls 100  6:21'},{}],
     pedal150:['ride',{km:'152,4',tempo:'5:32:10',watts:'201',parciais:Array.from({length:30},(_,i)=>(26+i%7).toFixed(1).replace('.',',')).join('\n')},{route:S('ride').geo.route}]
   };
   for(const [name,[sp,fl,geo]] of Object.entries(scen)){

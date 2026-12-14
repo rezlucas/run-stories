@@ -27,7 +27,7 @@ const keep = t => [
 
 /* só o que o app usa: o detalhe do treino traz muita coisa (segmentos, voltas) */
 const ACT = ['id', 'name', 'sport_type', 'type', 'workout_type', 'start_date_local', 'distance', 'moving_time', 'elapsed_time',
-  'total_elevation_gain', 'average_heartrate', 'max_heartrate', 'calories', 'average_cadence', 'average_watts', 'splits_metric', 'location_city'];
+  'total_elevation_gain', 'average_heartrate', 'max_heartrate', 'calories', 'average_cadence', 'average_watts', 'splits_metric', 'location_city', 'description'];
 const slim = a => {
   const o = {};
   for (const k of ACT) if (a[k] !== undefined && a[k] !== null) o[k] = a[k];

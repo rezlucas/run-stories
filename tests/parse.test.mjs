@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly};')();
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine};')();
 const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
@@ -106,6 +106,14 @@ t('Strava: trail e crossfit',()=>{has(fromStrava({sport_type:'TrailRun',distance
   const c=fromStrava({name:'Fran',sport_type:'Crossfit',distance:0,moving_time:400,elapsed_time:462,calories:210}).o;has(c,{sport:'cross',tempo:'7:42',cal:210});assert.equal(c.km,undefined)});
 t('Strava: hyrox pelo nome',()=>has(fromStrava({name:'HYROX São Paulo',sport_type:'Workout',distance:8000,moving_time:5000,elapsed_time:5050}).o,{sport:'hybrid',tempo:'1:24:10',km:8}));
 t('Strava: sem mapa e sem dados opcionais',()=>{const g=fromStrava({name:'Esteira',sport_type:'Run',distance:5000,moving_time:1500,map:{polyline:null,summary_polyline:''}});assert.equal(g.route,null);assert.equal(g.prof,null);has(g.o,{ritmo:'5:00'})});
+
+/* ---------- exercícios (crossfit e hybrid) ---------- */
+const {exParse,exT,exLine}=P;
+t('exercícios: nome e tempo opcional',()=>assert.deepEqual(exParse('Thruster 43 kg  3:05\nPull-up\n21-15-9 · 4:10\nRun 1 - 1:02:10'),[{name:'Thruster 43 kg',t:185},{name:'Pull-up',t:0},{name:'21-15-9 ·',t:250},{name:'Run 1',t:3730}]));
+t('exercícios: tempo digitado no campo',()=>{assert.equal(exT('4:40'),280);assert.equal(exT('440'),280);assert.equal(exT('1240'),760);assert.equal(exT('5'),300);assert.equal(exT("4'40"),280);assert.equal(exT(''),0)});
+t('exercícios: linha volta igual',()=>{for(const e of [{name:'SkiErg 1000 m',t:265},{name:'Burpee',t:0}])assert.deepEqual(exParse(exLine(e))[0],e)});
+t('build: lista do crossfit e do hybrid',()=>{assert.equal(build({wod:'A  1:00\nB'},'cross',{}).ex.length,2);assert.equal(build({est:'Run 1  4:40',wod:'X'},'hybrid',{}).ex[0].t,280)});
+t('Strava: descrição do crossfit vira exercícios',()=>{const o=fromStrava({name:'WOD',sport_type:'Crossfit',elapsed_time:900,description:'Thruster 3:05\n\nPull-up 2:40'}).o;assert.equal(o.wod,'Thruster 3:05\nPull-up 2:40');assert.equal(fromStrava({name:'Corrida',sport_type:'Run',distance:5000,moving_time:1500,description:'x'}).o.wod,undefined)});
 
 console.log(`\n${ok} ok, ${fail} falharam`);
 process.exit(fail?1:0);
