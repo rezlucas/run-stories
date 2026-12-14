@@ -1086,6 +1086,21 @@ const TPL=[
     rr(c,150,y+rh*.22,w,rh*.56,rh*.28);c.fillStyle=b?acc2():ink();c.globalAlpha=b?1:.85;c.fill();c.globalAlpha=1;
     T(c,m.splitFmt(s.p),150+w+20,y+rh*.66,{s:fs+4,w:800,col:b?acc2():ink()});y+=rh});
 }},
+{id:'eco',name:'Eco',cat:'txt',draw(c,d,m){
+  const wd=m.word,X=60,W=960,rows=7,mid=3,rh=112,y0=210;
+  T(c,d.date,X,120,{s:fit(c,d.date,F.s,500,76,W),w:500});
+  const s=fit(c,wd,F.a,400,104,W*.7);c.font=`400 ${s}px ${F.a}`;const ww=c.measureText(wd+'   ').width;
+  for(let i=0;i<rows;i++){
+    const cs=fit(c,wd,F.a,400,180,W),y=y0+i*rh+s*.85+(i>mid?cs*.75:i===mid?cs*.45:0),dist=Math.abs(i-mid);
+    if(!dist){T(c,wd,540,y+cs*.25,{f:F.a,w:400,s:cs,al:'center',col:acc2()});continue}
+    c.save();c.beginPath();c.rect(X,y-s*1.05,W,s*1.3);c.clip();
+    const off=((i*.37)%1)*ww;T(c,(wd+'   ').repeat(Math.ceil((W+ww)/ww)+1),X-off,y,{f:F.a,w:400,s,stroke:3,a:Math.max(.14,.6-dist*.15)});
+    c.restore();
+  }
+  const cs0=fit(c,wd,F.a,400,180,W);let y=y0+rows*rh+cs0*.75+70;
+  m.stats.slice(0,3).forEach(([l,v],i)=>{T(c,v,X,y,{f:F.m,s:50,w:i?400:700,a:i?.7:1});y+=64});
+  if(d.title)T(c,d.title,X+W,y0+rows*rh+cs0*.75+70,{s:fit(c,d.title,F.s,700,40,440),w:700,al:'right',a:.9});
+}},
 {id:'ficha',name:'Ficha técnica',cat:'txt',draw(c,d,m){
   const eq=d.sport==='ride'?'Bike':d.sport==='cross'?'Box':'Tênis';
   const rows=[['Treino',d.title],['Tipo',m.kind.word?m.kind.word.toLowerCase():SP[d.sport].n],['Data',d.date],d.local&&['Local',d.local],...m.stats.slice(0,5).map(x=>[x[0],x[1]]),d.equip&&[eq,d.equip]].filter(Boolean);
