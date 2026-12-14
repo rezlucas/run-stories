@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText};')();
-const {parseText,parseSplits,build,checks,parseTime,fP}=P;
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf};')();
+const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
 const t=(name,fn)=>{try{fn();ok++;console.log('ok  ',name)}catch(e){fail++;console.log('FAIL',name,'\n     ',e.message.split('\n').join('\n      '))}};
@@ -74,6 +74,21 @@ t('aviso: tempo trocado pelo ritmo',()=>assert.match(checks(build({km:'10,02',te
 t('aviso: parciais de outro treino',()=>assert.match(checks(build({km:'5',tempo:'25:00',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03'},'run')).join(),/outro treino/));
 t('sem aviso quando bate (1h 2m perde segundos)',()=>assert.deepEqual(checks(build({km:'12,40',tempo:'1:02:00',ritmo:'5:03'},'run')),[]));
 t('sem aviso no exemplo',()=>assert.deepEqual(checks(build({km:'12,40',tempo:'1:02:34',parciais:'5:12, 5:05, 5:01, 4:59, 5:04, 5:07, 4:58, 4:56, 5:01, 5:03, 4:55, 4:48, 4:50'},'run')),[]));
+
+/* ---------- nome do treino ---------- */
+t('nome no app: atleta, data, nome',()=>has(parseText('Lucas Rezende\nHoje às 07:12 · São Paulo, SP\nMeia Maratona do Rio\nDistância\n21,10 km\nTempo em movimento\n1:49:30'),{titulo:'Meia Maratona do Rio',km:21.1,tempo:'1:49:30'}));
+t('nome antes da data',()=>has(parseText('Corrida da manhã\nHoje às 07:12\nDistância\n10,02 km'),{titulo:'Corrida da manhã'}));
+t('nome com números',()=>has(parseText('Lucas\n13 de dezembro de 2026\nTiros 8x400\nDistância 8,1 km\nTempo 42:10'),{titulo:'Tiros 8x400'}));
+t('nome com rótulo dentro (Treino de ritmo)',()=>has(parseText('Treino de ritmo\n10,00 km\n48:00'),{titulo:'Treino de ritmo'}));
+t('figurinha não inventa nome',()=>assert.equal(parseText('Distância Ritmo Tempo\n10,02km 5:13/km 52m13s\nSTRAVA').titulo,undefined));
+t('tela de parciais não inventa nome',()=>assert.equal(parseText('Parciais\nKm Ritmo Elev\n1 5:12 3\n2 5:05 -1').titulo,undefined));
+t('tipo pelo nome',()=>{
+  const c=[['Meia Maratona do Rio',21.1,'half','MEIA MARATONA'],['Maratona de São Paulo',42.2,'marathon','MARATONA'],['10K Tribuna',10.05,'race','PROVA 10K'],['Corrida de rua do bairro',5.02,'race','PROVA 5K'],['Tiros 8x400',8,'int','TIROS'],['Longão de domingo',21,'long','LONGÃO'],['Treino regenerativo',6,'easy','REGENERATIVO'],['Corrida matinal',10,'',''],['Ultra Trail 50k',50,'ultra','ULTRA 50K'],['Treino de subida',8,'hill','SUBIDA']];
+  for(const [n,km,k,w] of c){const r=kindOf(n,'run',km,'auto');assert.equal(r.k,k,n);assert.equal(r.word,w,n)}
+  assert.equal(kindOf('Fran','cross',0,'auto').k,'bench');assert.equal(kindOf('HYROX São Paulo','hybrid',8,'auto').word,'PROVA HYROX');
+  assert.equal(kindOf('Longão','run',20,'none').k,'');assert.equal(kindOf('Corrida matinal','run',10,'race').word,'PROVA 10K');
+  assert.equal(kindOf('Tiros 10x1km','run',12,'auto').rep,'10X1KM');
+});
 
 console.log(`\n${ok} ok, ${fail} falharam`);
 process.exit(fail?1:0);
