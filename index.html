@@ -57,6 +57,10 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .exbtn{margin-top:4px}.exbtn .mini{margin-left:0}
 .exchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .exchips button{min-height:34px;font-size:13px;padding:0 11px;font-weight:600}
+.logos{display:flex;flex-wrap:wrap;gap:8px}
+.logos button{min-height:64px;padding:6px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:13px}
+.logos img{height:48px;max-width:110px;object-fit:contain;display:block}
+.logos button[aria-pressed=true]{background:var(--field);color:var(--ink);outline:3px solid var(--acc);outline-offset:1px}
 .pz{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);min-height:56px;margin-top:10px;font-size:15px;-webkit-user-select:text;user-select:text}
 #ocr:empty{display:none}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -177,6 +181,15 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 </div>
 <label for="pos" style="margin-top:12px">Posição no story</label>
 <select id="pos"><option value="bottom">Embaixo</option><option value="center">No meio</option><option value="top">Em cima</option></select>
+<h3 class="sub">Logo do grupo</h3>
+<div class="logos" id="logos" role="group" aria-label="Logo"></div>
+<div class="row file"><label>Enviar logo<input type="file" id="logoFile" accept="image/*"></label></div>
+<div id="logoOpts" hidden>
+<label style="margin-top:12px">Cor da logo</label>
+<div class="seg" id="logoCol"><button type="button" data-v="orig">Original</button><button type="button" data-v="ink">Cor do texto</button></div>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="logoOn"> Colocar a logo embaixo das figurinhas</label>
+<label class="chk" id="logoBgW" style="margin-top:8px" hidden><input type="checkbox" id="logoBg"> Manter o fundo da imagem</label>
+</div>
 </aside>
 
 <section>
@@ -188,6 +201,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <button type="button" data-v="rota">Rota e mapa</button>
 <button type="button" data-v="parc">Parciais</button>
 <button type="button" data-v="sp">Da modalidade</button>
+<button type="button" data-v="logo">Logo</button>
 </div>
 <div class="grid" id="grid"></div>
 <p class="locked" id="locked"></p>
@@ -1443,6 +1457,19 @@ const TPL=[
     y+=H+G;
   });
 }},
+{id:'logo',name:'Só a logo',cat:'logo',need:()=>!!LOGO.raw,why:'logo',draw(c,d,m){drawLogo(c,540,60,900,900)}},
+{id:'logonum',name:'Logo e números',cat:'logo',need:()=>!!LOGO.raw,why:'logo',draw(c,d,m){
+  const L=drawLogo(c,540,60,760,420);let y=60+L.h+40;
+  const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s.toUpperCase():''}`,s=fit(c,hv,F.a,400,220,960);y+=s*.9;T(c,hv,540,y,{f:F.a,w:400,s,al:'center'});
+  const sub=m.rest.slice(0,2).map(x=>x[1]).join('   ·   ');if(sub){y+=76;T(c,sub,540,y,{s:fit(c,sub,F.s,700,48,960),w:700,al:'center',col:acc2()})}
+  y+=60;T(c,d.date.toUpperCase(),540,y,{s:30,w:600,al:'center',a:.8,ls:3});
+}},
+{id:'logotreino',name:'Logo e treino',cat:'logo',need:()=>!!LOGO.raw,why:'logo',draw(c,d,m){
+  const L=drawLogo(c,60,60,300,260,'left'),x=60+L.w+44,cy=60+L.h/2,mw=1020-x;
+  T(c,m.word,x,cy-50,{s:fit(c,m.word,F.s,800,34,mw,false,4),w:800,col:acc2(),ls:4});
+  T(c,d.title,x,cy+20,{s:fit(c,d.title,F.s,800,60,mw),w:800});T(c,d.date,x,cy+72,{s:32,w:500,a:.8});
+  const y=60+Math.max(L.h,200)+50;ln(c,60,y,1020,y,3,ink(),.6);statRow(c,m.stats.slice(0,3),y+80);
+}},
 /* ----- texto ----- */
 {id:'frase',name:'Manchete',cat:'txt',draw(c,d,m){
   let y=40;m.phrase.forEach((l,i,a)=>{const s=fit(c,l,F.a,400,260,960);y+=s*.98;const last=i===a.length-1;
@@ -1533,7 +1560,7 @@ const TPL=[
   const sub=m.rest.slice(0,2).map(x=>x[1]).join(' · ');if(sub)T(c,sub,60,y,{f:F.r,w:400,s:fit(c,sub,F.r,400,64,960,true),it:true,col:acc2()});
 }}
 ];
-const WHY={rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',ex:'Adicione os exercícios em Dados (o tempo de cada um é opcional)',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
+const WHY={rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',ex:'Adicione os exercícios em Dados (o tempo de cada um é opcional)',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',logo:'Escolha ou envie a logo do grupo em Estilo',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
 
 function trim(cv,p=28){
   const c=cv.getContext('2d'),w=cv.width,h=cv.height,a=new Uint32Array(c.getImageData(0,0,w,h).data.buffer);
@@ -1548,7 +1575,7 @@ function drawRaw(t,d,m){
   if(O.shadow&&lum(ink())>.5){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
   t.draw(c,d,m);return cv;
 }
-const renderOne=(t,d,m)=>trim(drawRaw(t,d,m));/* null quando o modelo não tem nada para mostrar */
+const renderOne=(t,d,m)=>{const cv=trim(drawRaw(t,d,m));return cv&&O.logoOn&&LOGO.raw&&t.cat!=='logo'?stamp(cv):cv};/* null quando o modelo não tem nada para mostrar */
 function place(w,h){
   let s=1;if(h>1920*.8)s=1920*.8/h;if(w*s>1000)s=1000/w;
   const W2=w*s,H2=h*s,x=(1080-W2)/2,y=O.pos==='top'?170:O.pos==='center'?(1920-H2)/2:1920-H2-230;
@@ -1728,6 +1755,76 @@ $('#acc').addEventListener('input',e=>{O.acc=e.target.value;later()});
 $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
 
+/* ---------- logo do grupo: da pasta logos/ do site ou enviada pelo celular ---------- */
+const LOGO={list:[],raw:null,cut:null,key:'',tint:{}};
+if(O.logoCol===undefined)Object.assign(O,{logo:'',logoCol:'orig',logoOn:false,logoBg:false});
+/* tira o fundo liso (branco ou de uma cor só) de logos sem transparência, a partir das bordas */
+function cutBg(cv){
+  const w=cv.width,h=cv.height,c=cv.getContext('2d'),id=c.getImageData(0,0,w,h),p=id.data,N=w*h;
+  let tr=0;for(let i=3;i<p.length;i+=4)if(p[i]<250)tr++;if(tr>N*.01)return null;
+  const B=[];for(let x=0;x<w;x++)B.push(x,(h-1)*w+x);for(let y=0;y<h;y++)B.push(y*w,y*w+w-1);
+  const r0=p[0],g0=p[1],b0=p[2],near=i=>Math.abs(p[i*4]-r0)+Math.abs(p[i*4+1]-g0)+Math.abs(p[i*4+2]-b0)<60;
+  if(B.filter(near).length<B.length*.85)return null;
+  const seen=new Uint8Array(N),st=B.filter(near);st.forEach(i=>seen[i]=1);
+  while(st.length){const i=st.pop(),x=i%w;p[i*4+3]=0;for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&!seen[j]&&near(j)){seen[j]=1;st.push(j)}}
+  const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(id,0,0);return o;
+}
+function setLogoImg(im,key){
+  const w0=im.naturalWidth||im.width||600,h0=im.naturalHeight||im.height||600,k=Math.min(1,900/Math.max(w0,h0));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w0*k));cv.height=Math.max(1,Math.round(h0*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  Object.assign(LOGO,{raw:cv,cut:cutBg(cv),key,tint:{}});logoUI();
+}
+function logoArt(){
+  const s=LOGO.cut&&!O.logoBg?LOGO.cut:LOGO.raw;if(O.logoCol!=='ink')return s;
+  const col=ink(),k=col+(s===LOGO.cut?'c':'r');if(LOGO.tint[k])return LOGO.tint[k];
+  const o=document.createElement('canvas');o.width=s.width;o.height=s.height;const x=o.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,o.width,o.height);
+  return LOGO.tint[k]=o;
+}
+/* desenha a logo cabendo em mw × mh; x é o centro (ou a borda esquerda com al='left') */
+function drawLogo(c,x,y,mw,mh,al='center'){
+  const a=logoArt(),s=Math.min(mw/a.width,mh/a.height),w=a.width*s,h=a.height*s;
+  c.drawImage(a,al==='left'?x:x-w/2,y,w,h);return {w,h};
+}
+function stamp(cv){
+  const a=logoArt(),s=Math.min(Math.min(420,cv.width*.5)/a.width,200/a.height),w=a.width*s,h=a.height*s,gap=24;
+  const o=document.createElement('canvas');o.width=Math.max(cv.width,Math.ceil(w)+56);o.height=Math.ceil(cv.height+gap+h+28);const c=o.getContext('2d');
+  c.drawImage(cv,(o.width-cv.width)/2,0);
+  if(O.shadow&&lum(ink())>.5&&O.logoCol==='ink'){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
+  c.drawImage(a,(o.width-w)/2,cv.height+gap-28+28,w,h);return o;
+}
+function logoUI(){
+  const box=$('#logos');box.textContent='';
+  const add=(key,label,src)=>{const b=document.createElement('button');b.type='button';b.dataset.k=key;b.setAttribute('aria-pressed',O.logo===key);
+    if(src){const i=document.createElement('img');i.src=src;i.alt='';b.appendChild(i)}b.appendChild(document.createTextNode(label));b.title=label;box.appendChild(b)};
+  add('','Sem logo');
+  LOGO.list.forEach(l=>add('f:'+l.file,l.name,'logos/'+encodeURIComponent(l.file)));
+  let up=null;try{up=localStorage.getItem('rs-logo')}catch(_){}if(up)add('u','Minha logo',up);
+  $('#logoOpts').hidden=!LOGO.raw;$('#logoBgW').hidden=!LOGO.cut;
+  $$('#logoCol button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.logoCol));$('#logoOn').checked=!!O.logoOn;$('#logoBg').checked=!!O.logoBg;
+}
+async function pickLogo(key){
+  O.logo=key;
+  if(!key){Object.assign(LOGO,{raw:null,cut:null,key:'',tint:{}});logoUI();later();return}
+  try{
+    const src=key==='u'?localStorage.getItem('rs-logo'):'logos/'+encodeURIComponent(key.slice(2));if(!src)throw 0;
+    const im=await loadImg(src);if(O.logo!==key)return;setLogoImg(im,key);later();
+  }catch(_){O.logo='';logoUI();toast('Não consegui abrir essa logo.')}
+}
+$('#logos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pickLogo(b.dataset.k);if(b.dataset.k){O.cat='logo';$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='logo'))}}});
+$('#logoFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=async()=>{try{const im=await loadImg(r.result),w0=im.naturalWidth,h0=im.naturalHeight,k=Math.min(1,800/Math.max(w0,h0)),cv=document.createElement('canvas');
+    cv.width=Math.round(w0*k);cv.height=Math.round(h0*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    try{localStorage.setItem('rs-logo',cv.toDataURL('image/png'))}catch(_){toast('A logo é grande demais para ficar salva, mas dá para usar agora.')}
+    O.logo='u';setLogoImg(cv,'u');O.cat='logo';$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='logo'));later();toast('Logo adicionada')}catch(_){toast('Não consegui abrir essa imagem.')}};
+  r.readAsDataURL(f);e.target.value='';
+});
+$('#logoCol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.logoCol=b.dataset.v;logoUI();later()});
+$('#logoOn').addEventListener('change',e=>{O.logoOn=e.target.checked;later()});
+$('#logoBg').addEventListener('change',e=>{O.logoBg=e.target.checked;LOGO.tint={};later()});
+fetch('logos/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(l=>{LOGO.list=Array.isArray(l)?l:[];logoUI();
+  if(O.logo&&(O.logo==='u'||LOGO.list.some(x=>'f:'+x.file===O.logo)))pickLogo(O.logo);else if(O.logo){O.logo=''}});
+
 /* ---------- editor de exercícios (crossfit e hybrid) ---------- */
 const EXS={cross:['Thruster','Pull-up','Burpee','Wall ball','Air squat','Push-up','Toes to bar','Box jump','Double under','Kettlebell swing','Deadlift','Clean','Snatch','Handstand push-up','Muscle-up','Lunge','Remo','Corrida','Bike'],
   hybrid:['Run','SkiErg 1000 m','Sled push 50 m','Sled pull 50 m','Burpee broad jump 80 m','Remo 1000 m','Farmers carry 200 m','Sandbag lunges 100 m','Wall balls 100']};
@@ -1823,11 +1920,11 @@ $('#svOut').addEventListener('click',async()=>{try{await svApi('a=logout')}catch
 })();
 
 /* ---------- início ---------- */
-window.RS={fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
+window.RS={setLogoImg,LOGO,fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
 if(saved&&saved.O)Object.assign(O,saved.O);
 if(!SP[O.sport])O.sport='run';
-if(!['all','num','txt','rota','parc','sp'].includes(O.cat))O.cat='all';
+if(!['all','num','txt','rota','parc','sp','logo'].includes(O.cat))O.cat='all';
 if(saved&&saved.f&&!saved.sample){
   isSample=false;setSport(O.sport,{sample:false});
   IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});$('#sampleTag').hidden=true;

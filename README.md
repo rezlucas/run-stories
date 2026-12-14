@@ -16,3 +16,8 @@ Página única (HTML + canvas, sem backend) que transforma uma atividade do Stra
 A função `api/strava.js` (Vercel) faz a autorização e busca os treinos. Ela precisa de duas variáveis de ambiente na Vercel:
 `STRAVA_CLIENT_ID` e `STRAVA_CLIENT_SECRET` (do aplicativo criado em strava.com/settings/api, com o domínio de retorno `run-stories.vercel.app`).
 Sem elas, o botão do Strava não aparece e o resto do app funciona igual. Os códigos de acesso ficam em cookies HttpOnly.
+
+## Logos do grupo
+
+Coloque as imagens na pasta `logos/` e rode `node tools/logos.mjs` para atualizar `logos/logos.json`.
+No app, elas aparecem em Estilo → Logo do grupo. Também dá para enviar uma logo pelo celular (fica salva só naquele aparelho).

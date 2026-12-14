@@ -1,0 +1,4 @@
+Coloque aqui as logos do grupo de treino (PNG com fundo transparente é o ideal; JPG, WEBP e SVG também servem).
+O nome do arquivo vira o nome que aparece no app: "run-crew-azul.png" aparece como "run crew azul".
+Depois de adicionar ou remover logos, rode: node tools/logos.mjs  (atualiza logos/logos.json) e publique.
+Atenção: tudo que está nesta pasta fica público no site.
