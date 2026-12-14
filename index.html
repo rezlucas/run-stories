@@ -59,6 +59,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .exchips button{min-height:34px;font-size:13px;padding:0 11px;font-weight:600}
 .logos{display:flex;flex-wrap:wrap;gap:8px}
 .logos button{min-height:64px;padding:6px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:13px}
+.logos .vid{font-size:11px;font-weight:800;background:var(--acc);color:#141414;border-radius:6px;padding:2px 5px}
 .logos img{height:48px;max-width:110px;object-fit:contain;display:block}
 .logos button[aria-pressed=true]{background:var(--field);color:var(--ink);outline:3px solid var(--acc);outline-offset:1px}
 .pz{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);min-height:56px;margin-top:10px;font-size:15px;-webkit-user-select:text;user-select:text}
@@ -185,8 +186,9 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <div class="logos" id="logos" role="group" aria-label="Logo"></div>
 <div class="row file"><label>Enviar logo<input type="file" id="logoFile" accept="image/*"></label></div>
 <div id="logoOpts" hidden>
-<label style="margin-top:12px">Cor da logo</label>
-<div class="seg" id="logoCol"><button type="button" data-v="orig">Original</button><button type="button" data-v="ink">Cor do texto</button></div>
+<p class="hint" id="logoVidHint" hidden>Logo animada: nas figurinhas ela aparece parada; para ela se mexer, use o botão <b>Vídeo do story</b> embaixo do modelo (grava 10 segundos com a sua foto de fundo).</p>
+<div id="logoColW"><label style="margin-top:12px">Cor da logo</label>
+<div class="seg" id="logoCol"><button type="button" data-v="orig">Original</button><button type="button" data-v="ink">Cor do texto</button></div></div>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="logoOn"> Colocar a logo embaixo das figurinhas</label>
 <label class="chk" id="logoBgW" style="margin-top:8px" hidden><input type="checkbox" id="logoBg"> Manter o fundo da imagem</label>
 </div>
@@ -1568,14 +1570,18 @@ function trim(cv,p=28){
   for(let y=0;y<h;y++){const r=y*w;for(let x=0;x<w;x++){if((a[r+x]>>>24)>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}}}
   if(x1<0)return null;
   x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
-  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,-x0,-y0);return o;
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,-x0,-y0);o.ox=x0;o.oy=y0;return o;
 }
 function drawRaw(t,d,m){
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1900;const c=cv.getContext('2d');
+  LOGO.rects=[];const cv=document.createElement('canvas');cv.width=1080;cv.height=1900;const c=cv.getContext('2d');
   if(O.shadow&&lum(ink())>.5){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
   t.draw(c,d,m);return cv;
 }
-const renderOne=(t,d,m)=>{const cv=trim(drawRaw(t,d,m));return cv&&O.logoOn&&LOGO.raw&&t.cat!=='logo'?stamp(cv):cv};/* null quando o modelo não tem nada para mostrar */
+const renderOne=(t,d,m)=>{
+  const cv=trim(drawRaw(t,d,m));if(!cv)return cv;
+  cv.logoRects=LOGO.rects.map(r=>({x:r.x-cv.ox,y:r.y-cv.oy,w:r.w,h:r.h}));
+  return O.logoOn&&LOGO.raw&&t.cat!=='logo'?stamp(cv):cv;
+};/* null quando o modelo não tem nada para mostrar */
 function place(w,h){
   let s=1;if(h>1920*.8)s=1920*.8/h;if(w*s>1000)s=1000/w;
   const W2=w*s,H2=h*s,x=(1080-W2)/2,y=O.pos==='top'?170:O.pos==='center'?(1920-H2)/2:1920-H2-230;
@@ -1599,7 +1605,7 @@ async function render(){
     if(!cv)continue;
     OUT[t.id]=cv;
     const r=place(cv.width,cv.height),card=document.createElement('div');card.className='card';
-    card.innerHTML=`<h3></h3><div class="frame"><img alt=""></div><div class="row"><button type="button" class="p" data-a="copy">Copiar</button><button type="button" data-a="png">Baixar PNG</button></div>${photo?'<div class="row"><button type="button" data-a="story">Story pronto</button></div>':''}`;
+    card.innerHTML=`<h3></h3><div class="frame"><img alt=""></div><div class="row"><button type="button" class="p" data-a="copy">Copiar</button><button type="button" data-a="png">Baixar PNG</button></div>${photo||LOGO.vid?'<div class="row">'+(photo?'<button type="button" data-a="story">Story pronto</button>':'')+(LOGO.vid&&cv.logoRects&&cv.logoRects.length?'<button type="button" data-a="video">Vídeo do story</button>':'')+'</div>':''}`;
     card.querySelector('h3').textContent=t.name;
     const img=card.querySelector('img');img.src=cv.toDataURL('image/png');img.alt=`Figurinha ${t.name}`;
     Object.assign(img.style,{left:r.x/10.8+'%',top:r.y/19.2+'%',width:r.w/10.8+'%'});
@@ -1636,6 +1642,14 @@ $('#grid').addEventListener('click',async e=>{
       const bl=await blob(cv),n=`treino-${id}.png`;
       if(!DL)try{if(await share(bl,n))return}catch(_){}
       await download(bl,n);toast('PNG baixado.');
+    }else if(a==='video'){
+      if(b.disabled)return;b.disabled=true;const lbl=b.textContent;
+      try{const bl=await videoStory(cv,(t,dur)=>{b.textContent='Gravando… '+Math.max(0,Math.ceil(dur-t))+'s'}),n='story-'+id+(bl.type==='video/mp4'?'.mp4':'.webm');
+        b.textContent=lbl;b.disabled=false;
+        if(!DL)try{if(await share(bl,n))return}catch(_){}
+        await download(bl,n);toast(bl.type==='video/mp4'?'Vídeo do story baixado.':'Vídeo baixado (formato WebM).');
+      }catch(err){b.textContent=lbl;b.disabled=false;toast('Este navegador não conseguiu gravar o vídeo. Tente pelo Chrome ou pelo Safari atualizado.')}
+      return;
     }else if(a==='story'){
       const bl=await blob(story(cv),'image/jpeg',.92),n=`story-${id}.jpg`;
       if(!DL)try{if(await share(bl,n))return}catch(_){}
@@ -1756,7 +1770,7 @@ $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
 
 /* ---------- logo do grupo: da pasta logos/ do site ou enviada pelo celular ---------- */
-const LOGO={list:[],raw:null,cut:null,key:'',tint:{}};
+const LOGO={list:[],raw:null,cut:null,key:'',tint:{},rects:[],vid:null};
 if(O.logoCol===undefined)Object.assign(O,{logo:'',logoCol:'orig',logoOn:false,logoBg:false});
 /* tira o fundo liso (branco ou de uma cor só) de logos sem transparência, a partir das bordas */
 function cutBg(cv){
@@ -1787,28 +1801,79 @@ function logoArt(){
 /* desenha a logo cabendo em mw × mh; x é o centro (ou a borda esquerda com al='left') */
 function drawLogo(c,x,y,mw,mh,al='center'){
   const a=logoArt(),s=Math.min(mw/a.width,mh/a.height),w=a.width*s,h=a.height*s;
-  c.drawImage(a,al==='left'?x:x-w/2,y,w,h);return {w,h};
+  const r={x:al==='left'?x:x-w/2,y,w,h};c.drawImage(a,r.x,r.y,w,h);LOGO.rects.push(r);return {w,h};
 }
 function stamp(cv){
   const a=logoArt(),s=Math.min(Math.min(420,cv.width*.5)/a.width,200/a.height),w=a.width*s,h=a.height*s,gap=24;
   const o=document.createElement('canvas');o.width=Math.max(cv.width,Math.ceil(w)+56);o.height=Math.ceil(cv.height+gap+h+28);const c=o.getContext('2d');
   c.drawImage(cv,(o.width-cv.width)/2,0);
   if(O.shadow&&lum(ink())>.5&&O.logoCol==='ink'){c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4}
-  c.drawImage(a,(o.width-w)/2,cv.height+gap-28+28,w,h);return o;
+  const dx=(o.width-cv.width)/2;c.drawImage(a,(o.width-w)/2,cv.height+gap,w,h);
+  o.logoRects=[...(cv.logoRects||[]).map(r=>({...r,x:r.x+dx})),{x:(o.width-w)/2,y:cv.height+gap,w,h}];return o;
+}
+/* ---------- logo animada (vídeo): recorta o círculo (ou o retângulo) da logo em cada quadro ---------- */
+async function loadLogoVideo(src){
+  const b=await (await fetch(src)).blob(),el=document.createElement('video');
+  Object.assign(el,{muted:true,playsInline:true,loop:true,preload:'auto'});el.setAttribute('playsinline','');el.setAttribute('muted','');
+  el.src=URL.createObjectURL(b);
+  await new Promise((ok,no)=>{el.onloadeddata=ok;el.onerror=()=>no(new Error('video'))});
+  el.currentTime=Math.min(1,el.duration/2);await new Promise(r=>{el.onseeked=r});
+  /* área escura da logo, num quadro reduzido */
+  const W=el.videoWidth,H=el.videoHeight,k=Math.min(1,400/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
+  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(el,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const q=(y*w+i)*4;if(d[q]+d[q+1]+d[q+2]<300){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)throw new Error('sem logo');
+  const bx=x0/k,by=y0/k,bw=(x1-x0+1)/k,bh=(y1-y0+1)/k,circle=Math.abs(bw-bh)<Math.max(bw,bh)*.06;
+  const S=Math.round(Math.min(720,Math.max(bw,bh))),cv=document.createElement('canvas');cv.width=S;cv.height=Math.round(S*(circle?1:bh/bw));
+  return {el,box:{x:bx,y:by,w:bw,h:bh,circle},cv,ctx:cv.getContext('2d',{willReadFrequently:true})};
+}
+/* quadro atual da logo animada, com fundo transparente fora do círculo e o fundo claro de dentro uniformizado */
+function vidFrame(out){
+  const V=LOGO.vid,{x,y,w,h,circle}=V.box,cv=out||V.cv,c=out?cv.getContext('2d'):V.ctx,S=cv.width,T=cv.height;
+  c.clearRect(0,0,S,T);c.save();
+  if(circle){c.beginPath();c.arc(S/2,T/2,S/2-.5,0,Math.PI*2);c.clip()}
+  c.drawImage(V.el,x,y,w,h,0,0,S,T);c.restore();
+  const id=c.getImageData(0,0,S,T),p=id.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];if(r>212&&g>212&&b>212&&Math.max(r,g,b)-Math.min(r,g,b)<14){p[i]=p[i+1]=p[i+2]=255}}
+  c.putImageData(id,0,0);
+  if(out)return cv;const o=document.createElement('canvas');o.width=S;o.height=T;o.getContext('2d').drawImage(cv,0,0);return o;
+}
+/* story em vídeo: foto de fundo + figurinha + logo animada, gravado no próprio celular */
+async function videoStory(cv,onTick){
+  const V=LOGO.vid,el=V.el,o=document.createElement('canvas');o.width=1080;o.height=1920;const c=o.getContext('2d');
+  const bg=document.createElement('canvas');bg.width=1080;bg.height=1920;const bx=bg.getContext('2d');
+  if(photo){const s=Math.max(1080/photo.naturalWidth,1920/photo.naturalHeight),w=photo.naturalWidth*s,h=photo.naturalHeight*s;bx.drawImage(photo,(1080-w)/2,(1920-h)/2,w,h)}
+  else{const g=bx.createLinearGradient(0,0,700,1920);g.addColorStop(0,'#56646b');g.addColorStop(.55,'#262e33');g.addColorStop(1,'#101416');bx.fillStyle=g;bx.fillRect(0,0,1080,1920)}
+  const r=place(cv.width,cv.height),k=r.w/cv.width,rects=cv.logoRects||[],fr=document.createElement('canvas');fr.width=V.cv.width;fr.height=V.cv.height;
+  const draw=()=>{c.drawImage(bg,0,0);c.drawImage(cv,r.x,r.y,r.w,r.h);if(rects.length){vidFrame(fr);for(const q of rects)c.drawImage(fr,r.x+q.x*k,r.y+q.y*k,q.w*k,q.h*k)}};
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!type||!o.captureStream)throw new Error('sem gravação');
+  el.pause();el.loop=false;el.currentTime=0;await new Promise(res=>{el.onseeked=res});draw();
+  const rec=new MediaRecorder(o.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6}),parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const stopped=new Promise(res=>{rec.onstop=res});
+  rec.start(250);await el.play();
+  await new Promise(done=>{const tick=()=>{draw();if(onTick)onTick(el.currentTime,el.duration);if(el.ended||el.currentTime>=el.duration-.04){done();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  draw();await new Promise(res=>setTimeout(res,120));rec.stop();await stopped;el.loop=true;el.play().catch(()=>{});
+  return new Blob(parts,{type:type.split(';')[0]});
 }
 function logoUI(){
   const box=$('#logos');box.textContent='';
   const add=(key,label,src)=>{const b=document.createElement('button');b.type='button';b.dataset.k=key;b.setAttribute('aria-pressed',O.logo===key);
     if(src){const i=document.createElement('img');i.src=src;i.alt='';b.appendChild(i)}b.appendChild(document.createTextNode(label));b.title=label;box.appendChild(b)};
   add('','Sem logo');
-  LOGO.list.forEach(l=>add('f:'+l.file,l.name,'logos/'+encodeURIComponent(l.file)));
+  LOGO.list.forEach(l=>{if(l.video){add('f:'+l.file,l.name,null);const t=document.createElement('span');t.className='vid';t.textContent='▶ animada';box.lastChild.prepend(t)}else add('f:'+l.file,l.name,'logos/'+encodeURIComponent(l.file))});
   let up=null;try{up=localStorage.getItem('rs-logo')}catch(_){}if(up)add('u','Minha logo',up);
-  $('#logoOpts').hidden=!LOGO.raw;$('#logoBgW').hidden=!LOGO.cut;
+  $('#logoOpts').hidden=!LOGO.raw;$('#logoBgW').hidden=!LOGO.cut;$('#logoColW').hidden=!!LOGO.vid;$('#logoVidHint').hidden=!LOGO.vid;if(LOGO.vid)O.logoCol='orig';
   $$('#logoCol button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.logoCol));$('#logoOn').checked=!!O.logoOn;$('#logoBg').checked=!!O.logoBg;
 }
 async function pickLogo(key){
   O.logo=key;
+  if(LOGO.vid){LOGO.vid.el.pause();URL.revokeObjectURL(LOGO.vid.el.src);LOGO.vid=null}
   if(!key){Object.assign(LOGO,{raw:null,cut:null,key:'',tint:{}});logoUI();later();return}
+  const it=LOGO.list.find(l=>'f:'+l.file===key);
+  if(it&&it.video){try{const V=await loadLogoVideo('logos/'+encodeURIComponent(it.file));if(O.logo!==key){V.el.pause();return}
+    LOGO.vid=V;Object.assign(LOGO,{raw:vidFrame(),cut:null,key,tint:{}});logoUI();later()}catch(_){O.logo='';logoUI();toast('Não consegui abrir a logo animada neste navegador.')}return}
   try{
     const src=key==='u'?localStorage.getItem('rs-logo'):'logos/'+encodeURIComponent(key.slice(2));if(!src)throw 0;
     const im=await loadImg(src);if(O.logo!==key)return;setLogoImg(im,key);later();
@@ -1924,7 +1989,7 @@ $('#svOut').addEventListener('click',async()=>{try{await svApi('a=logout')}catch
 })();
 
 /* ---------- início ---------- */
-window.RS={setLogoImg,LOGO,fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
+window.RS={setLogoImg,LOGO,videoStory,fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
 if(saved&&saved.O)Object.assign(O,saved.O);
 if(!SP[O.sport])O.sport='run';
