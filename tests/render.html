@@ -39,8 +39,9 @@ f.onload=async()=>{
     sotempo:['cross',{tempo:'12:00'},{}],
     vazio:['run',{},{}],
     meia:['run',{titulo:'Meia Maratona do Rio',km:'21,10',tempo:'1:49:30',fc:'166',parciais:Array.from({length:21},(_,i)=>`${i+1}  5:${String(5+i%9).padStart(2,'0')}`).join('\n')+'\n0,1  4:50'},{route:run.geo.route,prof:run.geo.prof}],
-    prova10k:['run',{titulo:'10K Tribuna',km:'10,05',tempo:'44:58'},{}],
-    tiros:['run',{titulo:'Tiros 8x400',km:'8,10',tempo:'42:10'},{}],
+    prova10k:['run',{titulo:'10K Tribuna',km:'10,05',tempo:'44:58',ant:'47:30',local:'Praia de Santos',equip:'Tênis de placa com nome comprido'},{}],
+    tiros:['run',{titulo:'Tiros 8x400',km:'8,10',tempo:'42:10',ant:'41:00',parciais:'3:50, 3:45, 3:42, 3:48, 3:40, 3:44, 3:38, 3:35'},{}],
+    crossant:['cross',{titulo:'Murph',tempo:'48:12',ant:'52:40',local:'CrossFit Centro',equip:'Colete 9 kg'},{}],
     hyrox:['hybrid',{titulo:'HYROX São Paulo',tempo:'1:24:10',km:'8'},{}],
     pedal150:['ride',{km:'152,4',tempo:'5:32:10',watts:'201',parciais:Array.from({length:30},(_,i)=>(26+i%7).toFixed(1).replace('.',',')).join('\n')},{route:S('ride').geo.route}]
   };
