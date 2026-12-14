@@ -10,3 +10,9 @@ Página única (HTML + canvas, sem backend) que transforma uma atividade do Stra
 
 - `node tests/parse.test.mjs`: leitor de texto (figurinha, prints, site do Strava, parciais) e contas de ritmo.
 - `tests/render.html`: aberto por um servidor local, desenha todos os modelos com vários treinos e aponta erros, texto saindo da borda e valores inválidos. Com `?sheet=run` mostra as figurinhas.
+
+## Conexão com o Strava
+
+A função `api/strava.js` (Vercel) faz a autorização e busca os treinos. Ela precisa de duas variáveis de ambiente na Vercel:
+`STRAVA_CLIENT_ID` e `STRAVA_CLIENT_SECRET` (do aplicativo criado em strava.com/settings/api, com o domínio de retorno `run-stories.vercel.app`).
+Sem elas, o botão do Strava não aparece e o resto do app funciona igual. Os códigos de acesso ficam em cookies HttpOnly.

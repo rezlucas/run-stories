@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf};')();
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly};')();
 const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
@@ -89,6 +89,23 @@ t('tipo pelo nome',()=>{
   assert.equal(kindOf('Longão','run',20,'none').k,'');assert.equal(kindOf('Corrida matinal','run',10,'race').word,'PROVA 10K');
   assert.equal(kindOf('Tiros 10x1km','run',12,'auto').rep,'10X1KM');
 });
+
+/* ---------- treino vindo da API do Strava ---------- */
+const {fromStrava,decodePoly}=P;
+t('polyline do Strava/Google',()=>{const p=decodePoly('_p~iF~ps|U_ulLnnqC_mqNvxq`@');assert.deepEqual(p.map(x=>x.map(v=>+v.toFixed(3))),[[38.5,-120.2],[40.7,-120.95],[43.252,-126.453]])});
+const RUN={name:'Corrida da manhã',sport_type:'Run',workout_type:0,start_date_local:'2026-12-14T07:12:00Z',distance:10020,moving_time:3133,elapsed_time:3301,total_elevation_gain:85.4,average_heartrate:152.3,max_heartrate:178,calories:640,average_cadence:86,gear:{name:'Tênis azul'},
+  splits_metric:[...Array.from({length:10},(_,i)=>({distance:1000+i,moving_time:310+i,elapsed_time:320})),{distance:20,moving_time:6,elapsed_time:6}],map:{polyline:'_p~iF~ps|U_ulLnnqC_mqNvxq`@'}};
+t('Strava: corrida com todos os dados',()=>{const g=fromStrava(RUN,{distance:[0,5000,10020],altitude:[700,720,705]});
+  has(g.o,{sport:'run',titulo:'Corrida da manhã',tempo:'52:13',data:'14 dez 2026',km:10.02,ritmo:'5:13',elev:85,fc:152,fcmax:178,cal:640,cad:172,equip:'Tênis azul'});
+  assert.equal(g.o.parciais.split('\n').length,10,'parcial de 20 m é ignorada');assert.equal(g.route.length,3);assert.deepEqual(g.prof[0],[0,700]);
+  const d=build(g.o,'run',g);assert.equal(d.km,10.02);assert.equal(Math.round(d.sec),3133);assert.equal(d.splits.length,10)});
+t('Strava: prova usa o tempo total',()=>has(fromStrava({...RUN,workout_type:1}).o,{tempo:'55:01',ritmo:'5:29'}));
+t('Strava: última parcial incompleta',()=>{const g=fromStrava({...RUN,splits_metric:[{distance:1000,moving_time:300},{distance:1000,moving_time:310},{distance:420,moving_time:126}]});assert.match(g.o.parciais,/0,4/)});
+t('Strava: pedal com velocidade e potência',()=>has(fromStrava({name:'Pedal',sport_type:'GravelRide',distance:84200,moving_time:10720,average_watts:182.4,average_cadence:86}).o,{sport:'ride',km:84.2,vel:'28,3',watts:182,cad:86,tempo:'2:58:40'}));
+t('Strava: trail e crossfit',()=>{has(fromStrava({sport_type:'TrailRun',distance:18600,moving_time:9670}).o,{sport:'trail'});
+  const c=fromStrava({name:'Fran',sport_type:'Crossfit',distance:0,moving_time:400,elapsed_time:462,calories:210}).o;has(c,{sport:'cross',tempo:'7:42',cal:210});assert.equal(c.km,undefined)});
+t('Strava: hyrox pelo nome',()=>has(fromStrava({name:'HYROX São Paulo',sport_type:'Workout',distance:8000,moving_time:5000,elapsed_time:5050}).o,{sport:'hybrid',tempo:'1:24:10',km:8}));
+t('Strava: sem mapa e sem dados opcionais',()=>{const g=fromStrava({name:'Esteira',sport_type:'Run',distance:5000,moving_time:1500,map:{polyline:null,summary_polyline:''}});assert.equal(g.route,null);assert.equal(g.prof,null);has(g.o,{ritmo:'5:00'})});
 
 console.log(`\n${ok} ok, ${fail} falharam`);
 process.exit(fail?1:0);

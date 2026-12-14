@@ -41,6 +41,15 @@ button{font:700 15px "Inter Tight",sans-serif;min-height:44px;padding:0 14px;bor
 button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 .mini{min-height:34px;font-size:13px;padding:0 12px;margin-left:auto}
 .big{width:100%;min-height:58px;font-size:19px;background:var(--acc);border-color:var(--acc);color:#141414}
+.big.sv{background:#fc5200;border-color:#fc5200;color:#fff}
+.link{min-height:0;padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;border-radius:0}
+.or{text-align:center;margin:10px 0}
+#sv:not([hidden])~#pasteBtn{background:transparent;color:var(--ink);border-color:var(--ink);min-height:48px;font-size:17px}
+.svlist{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.svlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px;min-height:56px;font-weight:600}
+.svlist button:last-child{border-bottom:0}
+.svlist small{display:block;font-weight:500;color:var(--mute);font-size:13px;margin-top:2px}
+.svlist .more{text-align:center;font-weight:700}
 .pz{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);min-height:56px;margin-top:10px;font-size:15px;-webkit-user-select:text;user-select:text}
 #ocr:empty{display:none}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -88,6 +97,12 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 </div>
 
 <h2>2. Seu treino</h2>
+<div id="sv" hidden>
+<button type="button" class="big sv" id="svBtn">Conectar com Strava</button>
+<div id="svList" class="svlist" hidden></div>
+<p class="hint">Powered by Strava<span id="svOutW" hidden> · <button type="button" class="link" id="svOut">Desconectar</button></span></p>
+<p class="hint or">ou</p>
+</div>
 <button type="button" class="big" id="pasteBtn">Colar do Strava</button>
 <p class="hint">No app do Strava, toque em Compartilhar e depois em Copiar. Volte aqui e toque no botão acima. Um print da tela do treino também serve: se ele mostrar o mapa, a rota e o mapa entram nos modelos.</p>
 <div class="row file">
@@ -438,6 +453,41 @@ function checks(d){
     else if(d.sec){const t=d.splits.reduce((a,s)=>a+s.p*s.len,0);if(Math.abs(t-d.sec)/d.sec>.12)w.push(`A soma das parciais (${fT(t)}) não bate com o tempo (${fT(d.sec)}). Confira se são deste treino.`)}
   }
   return w;
+}
+/* ---------- treino vindo da API do Strava ---------- */
+const STY={Run:'run',VirtualRun:'run',Walk:'run',TrailRun:'trail',Hike:'trail',Ride:'ride',MountainBikeRide:'ride',GravelRide:'ride',EBikeRide:'ride',EMountainBikeRide:'ride',VirtualRide:'ride',Velomobile:'ride',Handcycle:'ride',Crossfit:'cross',WeightTraining:'cross',HighIntensityIntervalTraining:'cross',Workout:'cross'};
+function decodePoly(s){
+  const pts=[];let i=0,la=0,lo=0;
+  while(i<s.length){for(const k of [0,1]){let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<=s.length);const v=r&1?~(r>>1):r>>1;if(k)lo+=v;else la+=v}pts.push([la/1e5,lo/1e5])}
+  return pts;
+}
+const thin=(a,n)=>{if(!a||a.length<=n)return a;const st=a.length/n,o=[];for(let i=0;i<n;i++)o.push(a[Math.floor(i*st)]);o.push(a[a.length-1]);return o};
+function fromStrava(a,st={}){
+  const ty=a.sport_type||a.type||'';
+  let sport=STY[ty]||(/run/i.test(ty)?'run':/ride|bike|cycl/i.test(ty)?'ride':'cross');
+  if(/hyrox|hybrid/i.test(a.name||''))sport='hybrid';
+  const race=a.workout_type===1||a.workout_type===11;
+  const sec=(race||sport==='cross'||sport==='hybrid'?a.elapsed_time:a.moving_time)||a.elapsed_time||a.moving_time||0;
+  const o={sport,titulo:(a.name||'').trim()};
+  if(sec)o.tempo=fT(sec);
+  if(a.start_date_local){const d=new Date(String(a.start_date_local).replace(/Z$/,''));if(!isNaN(d))o.data=fDate(d)}
+  const km=(a.distance||0)/1000;
+  if(km>=.05&&SP[sport].dist){o.km=Math.round(km*100)/100;if(sec)sport==='ride'?o.vel=fD(km/(sec/3600),1):o.ritmo=fP(sec/km)}
+  if(a.total_elevation_gain>=1&&sport!=='cross'&&sport!=='hybrid')o.elev=Math.round(a.total_elevation_gain);
+  if(a.average_heartrate)o.fc=Math.round(a.average_heartrate);
+  if(a.max_heartrate)o.fcmax=Math.round(a.max_heartrate);
+  if(a.calories>0)o.cal=Math.round(a.calories);
+  if(a.average_cadence>0){let c=a.average_cadence;if(sport!=='ride'&&c<120)c*=2;o.cad=Math.round(c)}
+  if(a.average_watts>0&&sport==='ride')o.watts=Math.round(a.average_watts);
+  if(a.gear&&a.gear.name)o.equip=a.gear.name;
+  if(a.location_city)o.local=a.location_city;
+  const sp=(a.splits_metric||[]).filter(s=>s.distance>=50&&(s.moving_time||s.elapsed_time));
+  if(sp.length>1&&SP[sport].dist)o.parciais=splitText(sp.map((s,i)=>({n:s.distance>=950?String(i+1):fD(s.distance/1000,1),p:(s.moving_time||s.elapsed_time)/(s.distance/1000)})),sport==='ride');
+  const pl=a.map&&(a.map.polyline||a.map.summary_polyline);
+  const route=pl?thin(decodePoly(pl),700):null;
+  const D=st.distance,A=st.altitude;
+  const prof=D&&A&&D.length===A.length&&D.length>1?thin(D.map((x,i)=>[x,A[i]]),300):null;
+  return {o,route:route&&route.length>1?route:null,prof};
 }
 /*</pure>*/
 
@@ -1580,8 +1630,58 @@ $('#acc').addEventListener('input',e=>{O.acc=e.target.value;later()});
 $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
 
+/* ---------- conexão com o Strava ---------- */
+const SVN={run:'Corrida',trail:'Trail',ride:'Pedal',cross:'Crossfit',hybrid:'Hybrid'};
+const SV={on:false,page:1};
+const svApi=async(q)=>{const r=await fetch('/api/strava?'+q,{credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(r.status===401){svState(false)}if(!r.ok)throw Object.assign(new Error(j.error||'erro'),{status:r.status});return j};
+function svState(on){SV.on=on;$('#svBtn').textContent=on?'Escolher treino do Strava':'Conectar com Strava';$('#svOutW').hidden=!on;if(!on)$('#svList').hidden=true}
+function svItem(x){
+  const b=document.createElement('button');b.type='button';
+  const sp=fromStrava({sport_type:x.sport_type,name:x.name}).o.sport,d=x.start_date_local?new Date(String(x.start_date_local).replace(/Z$/,'')):null;
+  const km=x.distance>=50?fD(x.distance/1000)+' km':fT(x.elapsed_time||x.moving_time);
+  b.textContent=x.name||'Treino';const s=document.createElement('small');s.textContent=[SVN[sp],d&&!isNaN(d)?fDate(d):'',km].filter(Boolean).join(' · ');b.appendChild(s);
+  b.addEventListener('click',()=>svPick(x.id,b));return b;
+}
+async function svList(more){
+  const L=$('#svList');
+  if(!more){SV.page=1;L.textContent='';L.hidden=false;say('Buscando seus treinos no Strava…')}
+  try{
+    const l=await svApi('a=list&page='+SV.page);
+    L.querySelector('.more')?.remove();
+    l.forEach(x=>L.appendChild(svItem(x)));
+    if(l.length===20){const m=document.createElement('button');m.type='button';m.className='more';m.textContent='Mais treinos';m.addEventListener('click',()=>{SV.page++;svList(true)});L.appendChild(m)}
+    if(!L.children.length)say('Não achei treinos na sua conta do Strava.');else say('Escolha o treino.');
+  }catch(e){if(e.status!==401)say(e.status===429?'O Strava limitou os pedidos por alguns minutos. Tente de novo daqui a pouco.':'Não consegui buscar seus treinos no Strava.');else say('A conexão com o Strava expirou. Toque em Conectar com Strava.')}
+}
+async function svPick(id,b){
+  if(b)b.disabled=true;say('Trazendo o treino do Strava…');
+  try{
+    const j=await svApi('a=act&id='+encodeURIComponent(id)),g=fromStrava(j.act,j.streams||{});
+    newAct(g.o,{route:g.route,prof:g.prof});
+    if(g.route)mapFromRoute(g.route).then(mp=>{if(GEO.route===g.route){setMap(mp);later()}}).catch(()=>{});
+    $('#svList').hidden=true;$('#raw').value='';
+    say('Treino do Strava: '+[g.o.titulo,summary(g.o),g.route&&'rota e mapa'].filter(Boolean).join(' · '));
+    toast('Treino carregado do Strava');
+  }catch(e){if(e.status!==401)say(e.status===429?'O Strava limitou os pedidos por alguns minutos. Tente de novo daqui a pouco.':'Não consegui trazer esse treino do Strava.')}
+  if(b)b.disabled=false;
+}
+$('#svBtn').addEventListener('click',()=>{if(!SV.on){location.href='/api/strava?a=login';return}const L=$('#svList');if(!L.hidden&&L.children.length){L.hidden=true;return}svList(false)});
+$('#svOut').addEventListener('click',async()=>{try{await svApi('a=logout')}catch(_){}svState(false);say('Strava desconectado.')});
+(async()=>{
+  const q=new URLSearchParams(location.search),r=q.get('strava');
+  if(r)history.replaceState(null,'',location.pathname);
+  try{
+    const s=await (await fetch('/api/strava?a=status',{credentials:'same-origin'})).json();
+    if(!s.ready)return;
+    $('#sv').hidden=false;svState(s.connected);
+    if(r==='ok'&&s.connected){toast('Strava conectado');svList(false)}
+    else if(r==='permissao')say('Para trazer os treinos, deixe marcada a opção de ver suas atividades ao autorizar no Strava.');
+    else if(r==='erro')say('Não consegui conectar com o Strava. Tente de novo.');
+  }catch(_){}
+})();
+
 /* ---------- início ---------- */
-window.RS={TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
+window.RS={fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
 if(saved&&saved.O)Object.assign(O,saved.O);
 if(!SP[O.sport])O.sport='run';
