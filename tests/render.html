@@ -26,6 +26,19 @@ f.onload=async()=>{
   const nostk=document.createElement('canvas');nostk.width=800;nostk.height=400;const c2=nostk.getContext('2d');c2.fillStyle='#fff';c2.font='700 200px Anton, Arial';c2.fillText('10,02',40,260);
   res.routeFromNumbersOnly=await RS.routeFromBlob(await new Promise(r=>nostk.toBlob(r)));
   const run=S('run');
+  /* print sintético da tela do Strava: fundo claro, ruas, rota laranja, botão e texto laranja que não são rota */
+  const sh=document.createElement('canvas');sh.width=1080;sh.height=2200;const k=sh.getContext('2d');
+  k.fillStyle='#ffffff';k.fillRect(0,0,1080,2200);k.fillStyle='#ece9e2';k.fillRect(0,300,1080,1100);
+  k.strokeStyle='#ffffff';k.lineWidth=14;for(let i=0;i<12;i++){k.beginPath();k.moveTo(i*100-50,300);k.lineTo(i*100+150,1400);k.stroke();k.beginPath();k.moveTo(0,330+i*95);k.lineTo(1080,300+i*100);k.stroke()}
+  k.fillStyle='#b9dcb0';k.fillRect(650,500,260,220);
+  k.strokeStyle='#fc4c02';k.lineWidth=10;k.lineJoin=k.lineCap='round';k.beginPath();
+  for(let i=0;i<=300;i++){const t=i/300*Math.PI*2,x=540+300*Math.sin(t)*(1+.2*Math.sin(3*t)),y=850+330*Math.cos(t)*(1+.15*Math.cos(5*t));i?k.lineTo(x,y):k.moveTo(x,y)}k.stroke();
+  k.fillStyle='#fc4c02';k.fillRect(60,1900,960,120);k.font='700 60px Arial';k.fillText('Corrida matinal',60,180);k.fillStyle='#222';k.fillText('10,02 km   52:13   5:13 /km',60,1550);
+  const mpS=await RS.mapFromShot(await new Promise(r=>sh.toBlob(r)));res.mapFromShot=mpS?{w:mpS.src.width,h:mpS.src.height,T:mpS.T}:null;
+  out.textContent="mapa ruas";
+  let mpR=null;try{mpR=await RS.mapFromRoute(S('run').geo.route)}catch(e){res.mapFromRoute='erro '+e}
+  if(mpR)res.mapFromRoute={w:mpR.src.width,h:mpR.src.height};
+  const MS=mpS&&RS.mapObj(mpS),MR=mpR&&RS.mapObj(mpR);
   const scen={
     run:['run',run.f,run.geo],
     trail:['trail',S('trail').f,S('trail').geo],
@@ -43,14 +56,18 @@ f.onload=async()=>{
     tiros:['run',{titulo:'Tiros 8x400',km:'8,10',tempo:'42:10',ant:'41:00',parciais:'3:50, 3:45, 3:42, 3:48, 3:40, 3:44, 3:38, 3:35'},{}],
     crossant:['cross',{titulo:'Murph',tempo:'48:12',ant:'52:40',local:'CrossFit Centro',equip:'Colete 9 kg'},{}],
     hyrox:['hybrid',{titulo:'HYROX São Paulo',tempo:'1:24:10',km:'8'},{}],
+    printmapa:['run',{titulo:'Corrida matinal',km:'10,02',tempo:'52:13',ritmo:'5:13'},{map:MS,rimg:MS&&MS.mask,rimgT:MS&&MS.T}],
+    gpxmapa:['run',run.f,{...run.geo,map:MR}],
+    ridemapa:['ride',S('ride').f,{...S('ride').geo,map:MR}],
+    trailmapa:['trail',S('trail').f,{map:MS,rimg:MS&&MS.mask,rimgT:MS&&MS.T}],
     pedal150:['ride',{km:'152,4',tempo:'5:32:10',watts:'201',parciais:Array.from({length:30},(_,i)=>(26+i%7).toFixed(1).replace('.',',')).join('\n')},{route:S('ride').geo.route}]
   };
   for(const [name,[sp,fl,geo]] of Object.entries(scen)){
     const d=RS.build(fl,sp,geo),m=RS.M(d);
-    if(SHEET&&SHEET!==name)continue;
+    if(SHEET&&SHEET!==name)continue;const ONLY=q.get('only');
     for(const t of RS.TPL){
       if(t.sp&&!t.sp.includes(sp))continue;
-      if(t.need&&!t.need(d))continue;
+      if(t.need&&!t.need(d))continue;if(ONLY&&!ONLY.split(',').includes(t.id))continue;
       w.RS_BAD=[];res.count++;
       let cv;try{cv=RS.drawRaw(t,d,m)}catch(e){res.errors.push(`${name}/${t.id}: ${e.message}`);continue}
       if(w.RS_BAD.length)res.bad.push(`${name}/${t.id}: ${w.RS_BAD.join(' | ')}`);
