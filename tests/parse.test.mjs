@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine};')();
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine,exD,exR,repSum,fDist,exVal,MURPH};')();
 const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
@@ -114,6 +114,17 @@ t('exercícios: tempo digitado no campo',()=>{assert.equal(exT('4:40'),280);asse
 t('exercícios: linha volta igual',()=>{for(const e of [{name:'SkiErg 1000 m',t:265},{name:'Burpee',t:0}])assert.deepEqual(exParse(exLine(e))[0],e)});
 t('build: lista do crossfit e do hybrid',()=>{assert.equal(build({wod:'A  1:00\nB'},'cross',{}).ex.length,2);assert.equal(build({est:'Run 1  4:40',wod:'X'},'hybrid',{}).ex[0].t,280)});
 t('Strava: descrição do crossfit vira exercícios',()=>{const o=fromStrava({name:'WOD',sport_type:'Crossfit',elapsed_time:900,description:'Thruster 3:05\n\nPull-up 2:40'}).o;assert.equal(o.wod,'Thruster 3:05\nPull-up 2:40');assert.equal(fromStrava({name:'Corrida',sport_type:'Run',distance:5000,moving_time:1500,description:'x'}).o.wod,undefined)});
+
+/* ---------- repetições, distância e Murph ---------- */
+const {exD,exR,repSum,fDist,MURPH}=P;
+t('distância digitada',()=>{const c={'1,6 km':1600,'1.6km':1600,'1,6':1600,'5':5000,'400':400,'400 m':400,'1.600 m':1600,'1 milha':1609,'1 mi':1609,'42,195':42195,'':0,'abc':0};for(const k in c)assert.equal(exD(k),c[k],k)});
+t('repetições digitadas',()=>{const c={'100':'100','100 reps':'100','21-15-9':'21-15-9','5 x 10':'5x10','30x':'30','':'','abc':''};for(const k in c)assert.equal(exR(k),c[k],k);assert.equal(repSum('21-15-9'),45);assert.equal(repSum('5x10'),50)});
+t('distância formatada',()=>{const c={1600:'1,6 km',1000:'1 km',10000:'10 km',400:'400 m',1609:'1,61 km',100000:'100 km'};for(const k in c)assert.equal(fDist(+k),c[k])});
+t('linhas com repetições e distância voltam iguais',()=>{for(const e of [{name:'Pull-up',t:0,reps:'100'},{name:'Thruster 43 kg',t:0,reps:'21-15-9'},{name:'Corrida',t:0,dist:1600},{name:'Remo',t:0,dist:500}])assert.deepEqual(exParse(exLine(e)),[e])});
+t('nome com distância antiga continua no nome',()=>assert.deepEqual(exParse('SkiErg 1000 m\nSled push 50 m  3:10'),[{name:'SkiErg 1000 m',t:0},{name:'Sled push 50 m',t:190}]));
+t('Murph: totais e tipo',()=>{const d=build({titulo:'Desafio Murph',wod:MURPH.full,tempo:'48:12'},'cross',{});assert.equal(d.reps,600);assert.equal(d.dist,3200);assert.equal(d.murph,true);assert.equal(d.kind.word,'HERO WOD');assert.equal(build({titulo:'Fran'},'cross',{}).murph,false)});
+t('soma dos tempos só vira total se todos tiverem tempo',()=>{assert.equal(build({wod:'A  1:00\nB  2:00'},'cross',{}).exTot,180);assert.equal(build({wod:'A  1:00\nB  10 reps'},'cross',{}).exTot,0)});
+t('Strava: Murph é crossfit',()=>has(fromStrava({name:'Murph 2026',sport_type:'Workout',elapsed_time:2892}).o,{sport:'cross',tempo:'48:12'}));
 
 console.log(`\n${ok} ok, ${fail} falharam`);
 process.exit(fail?1:0);
