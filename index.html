@@ -213,6 +213,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <button type="button" data-v="logo">Logo</button>
 </div>
 <div class="dates" id="dates" hidden>
+<div><label>Idioma</label><div class="seg" id="langSeg" role="group" aria-label="Idioma"></div></div>
 <div data-d="sem"><label>Dia</label><div class="seg" id="dwSeg" role="group" aria-label="Dia da semana"></div></div>
 <div data-d="sem"><label>Texto</label><div class="seg" id="wtxSeg" role="group" aria-label="Texto do dia"></div></div>
 <div data-d="mes"><label>Mês</label><div class="seg" id="moSeg" role="group" aria-label="Mês"></div></div>
@@ -256,6 +257,7 @@ const MI=1.609344;
 /* ---------- datas: dia da semana e mês ---------- */
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],DIAG=['Domingou','Segundou','Terçou','Quartou','Quintou','Sextou','Sabadou'];
 const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIASEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MESEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 /* "19 dez 2026", "19 de dezembro", "19/12/2026", "19/12", "2026-12-19", "Dec 19, 2026"; null se não for uma data */
 function parseDate(str,now=new Date()){
   const s=plain(String(str||'')),EN={feb:1,apr:3,may:4,aug:7,sep:8,oct:9,dec:11};
@@ -583,7 +585,7 @@ function fromStrava(a,st={}){
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const F={st:'"Saira Stencil One", Anton, Impact, sans-serif',a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace',h:'Caveat, "Segoe Print", cursive'};
-const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all',dw:null,mo:null,wtx:'nome',mtx:'nome',dsub:'data'};
+const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all',dw:null,mo:null,wtx:'nome',mtx:'nome',dsub:'data',lang:'pt'};
 const GEO={route:null,prof:null,rimg:null,rimgT:0,rurl:'',map:null};
 const OUT={};
 let photo=null,timer=0,busy=false,again=false,isSample=true;
@@ -947,11 +949,17 @@ function whenOf(d,cat){
   if(man)b=cat==='sem'?sameWeek(b,pick):nearMonth(b,pick);
   const y=b.getFullYear(),mo=b.getMonth();return {date:b,y,mo,dw:b.getDay(),day:man&&cat==='mes'?0:b.getDate(),dim:new Date(y,mo+1,0).getDate()};
 }
+/* jeitos de escrever o dia e o mês no idioma escolhido: [opção, texto] */
+const dayTx=dw=>O.lang==='en'?[['nome',DIASEN[dw]],['curto',DIASEN[dw].slice(0,3)],['giria','Happy '+DIASEN[dw]]]
+  :[['nome',DIAS[dw]],...(dw%6?[['feira',DIAS[dw]+'-feira']]:[]),['curto',DIAS[dw].slice(0,3)],['giria',DIAG[dw]]];
+const monTx=mo=>{const n=(O.lang==='en'?MESEN:MESN)[mo];return [['nome',n],['curto',n.slice(0,3)],['ola',O.lang==='en'?'Hello, '+n:'Olá, '+n.toLowerCase()]]};
+const pickTx=(L,k)=>L.find(x=>x[0]===k)||L[0];
 function dInfo(d,m,cat){
-  const I=whenOf(d,cat),wk=cat==='sem',N=wk?DIAS[I.dw]:MESN[I.mo];
-  I.cat=cat;I.t=wk?(O.wtx==='feira'&&I.dw%6?N+'-feira':O.wtx==='curto'?N.slice(0,3):O.wtx==='giria'?DIAG[I.dw]:N):(O.mtx==='curto'?N.slice(0,3):O.mtx==='ola'?'Olá, '+N.toLowerCase():N);
-  const st=O.dsub==='treino'?m.stats.slice(0,3).map(x=>x[1]).join('  ·  '):'';
-  I.sub=O.dsub==='nada'?'':st||(wk?`${I.day} de ${MESN[I.mo].toLowerCase()} de ${I.y}`:I.day?`${DIAS[I.dw]}, dia ${I.day}`:String(I.y));
+  const I=whenOf(d,cat),wk=cat==='sem',en=O.lang==='en';
+  I.D=en?DIASEN:DIAS;I.M=en?MESEN:MESN;I.ms=I.M.map(x=>x.slice(0,3).toUpperCase());I.en=en;
+  I.cat=cat;I.t=wk?pickTx(dayTx(I.dw),O.wtx)[1]:pickTx(monTx(I.mo),O.mtx)[1];
+  const st=O.dsub==='treino'?m.stats.slice(0,3).map(x=>x[1]).join('  ·  '):'',mn=I.M[I.mo],dn=I.D[I.dw];
+  I.sub=O.dsub==='nada'?'':st||(wk?(en?`${mn} ${I.day}, ${I.y}`:`${I.day} de ${mn.toLowerCase()} de ${I.y}`):I.day?(en?`${dn}, ${mn} ${I.day}`:`${dn}, dia ${I.day}`):String(I.y));
   I.i=wk?(I.dw+6)%7:I.mo;I.n=wk?7:12;return I;
 }
 /* mede o desenho real das letras (acentos e pontas incluídos) e acha o tamanho que cabe */
@@ -1017,7 +1025,7 @@ const DSTYLES=[
   put(c,t,540+3*u,y+3*u,b,{col:mix(acc2(),'#000000',.45)});
   noSh(c,()=>{put(c,t,540+2*u,y+2*u,b,{col:acc2()});put(c,t,540+u,y+u,b,{col:acc2()});put(c,t,540,y,b)});
   const yy=y+b.h+80,g=10,w=(900-g*(I.n-1))/I.n;for(let i=0;i<I.n;i++){c.globalAlpha=i<=I.i?1:.3;c.fillStyle=i<=I.i?acc2():ink();c.fillRect(90+i*(w+g),yy,w,40);c.globalAlpha=1}
-  T(c,`${I.cat==='sem'?'DIA':'MÊS'} ${I.i+1}/${I.n}`,90,yy+100,{f:F.px,w:400,s:34});
+  T(c,`${I.cat==='sem'?(I.en?'DAY':'DIA'):I.en?'MONTH':'MÊS'} ${I.i+1}/${I.n}`,90,yy+100,{f:F.px,w:400,s:34});
   const s=I.sub.toUpperCase();if(s)T(c,s,90,yy+168,{f:F.px,w:400,s:fit(c,s,F.px,400,28,900),a:.9});
 }],
 ['cortado','Cortado',(c,I)=>{
@@ -1046,7 +1054,7 @@ const DSTYLES=[
       if(x!==' '){const s=fit(c,x,F.a,400,w*1.02,w*.8);T(c,x,X+w/2,y+h/2+s*.43,{f:F.a,w:400,s,al:'center',col})}
       c.fillStyle='#000';c.fillRect(X,y+h/2-2,w,4);c.fillStyle='#55585c';c.fillRect(X,y+h/2-10,4,20);c.fillRect(X+w-4,y+h/2-10,4,20)})});return y+h};
   let y=50;I.t.toUpperCase().split(' ').forEach(l=>{y=row(l,y,190,'#f6f3ea')+16});
-  if(O.dsub!=='nada')y=row(I.day?`${pad(I.day)} ${MES[I.mo].toUpperCase()} ${I.y}`:String(I.y),y+6,86,lum(O.acc)>.12?O.acc:'#ffd84d');
+  if(O.dsub!=='nada')y=row(I.day?`${pad(I.day)} ${I.ms[I.mo]} ${I.y}`:String(I.y),y+6,86,lum(O.acc)>.12?O.acc:'#ffd84d');
   if(O.dsub==='treino')subL(c,I.sub,y+76,{f:F.m});
 }],
 ['inicial','Inicial gigante',(c,I)=>{
@@ -1069,7 +1077,7 @@ const DSTYLES=[
   put(c,t,540,y,b,{col:acc2(),stroke:5});subL(c,I.sub,y+b.h+84);
 }],
 ['lista','Na lista',(c,I)=>{
-  const wk=I.cat==='sem',N=wk?[1,2,3,4,5,6,0].map(i=>DIAS[i]):MESN;let y=20;
+  const wk=I.cat==='sem',N=wk?[1,2,3,4,5,6,0].map(i=>I.D[i]):I.M;let y=20;
   N.forEach((n,i)=>{const on=i===I.i,t=(on?I.t:n).toUpperCase(),b=on?box(c,t,F.a,400,260,960,220):box(c,'H',F.a,400,200,900,wk?66:44);if(on&&i)y+=26;
     T(c,t,60,y+b.a,{f:F.a,w:400,s:b.s,ls:on?0:2,col:on?acc2():ink(),stroke:on?0:3,a:on?1:Math.max(.45,.95-Math.abs(i-I.i)*.09)});y+=b.h+(on?50:wk?36:26)});
   if(I.sub)T(c,I.sub,60,y+46,{s:fit(c,I.sub,F.s,700,42,940),w:700});
@@ -1857,20 +1865,20 @@ const TPL=[
     for(const x of [X+170,X+W-170]){dot(c,x,Y+44,20,'rgba(0,0,0,.35)');rr(c,x-11,Y-44,22,92,11);c.fillStyle='#d5d9dc';c.fill()}
     const t=I.t.toUpperCase(),b=box(c,t,F.a,400,120,W-110,92);put(c,t,540,Y+92,b,{col:onAcc()});
     const n=String(I.day),g=box(c,n,F.a,400,460,W-120,370);put(c,n,540,Y+256,g,{col:K});
-    const s=`${MESN[I.mo]} ${I.y}`.toUpperCase();T(c,s,540,Y+714,{s:fit(c,s,F.s,800,50,W-120,false,5),w:800,al:'center',col:K,ls:5});
+    const s=`${I.M[I.mo]} ${I.y}`.toUpperCase();T(c,s,540,Y+714,{s:fit(c,s,F.s,800,50,W-120,false,5),w:800,al:'center',col:K,ls:5});
     if(O.dsub==='treino')T(c,I.sub,540,Y+778,{s:fit(c,I.sub,F.s,600,36,W-100),w:600,al:'center',col:K,a:.75});
   });c.restore();
 }},
 {id:'semcirculos',name:'Minha semana',cat:'sem',need:d=>!!whenOf(d,'sem'),why:'data',draw(c,d,m){
   const I=dInfo(d,m,'sem'),b=box(c,I.t,F.pf,900,250,940,260,true);put(c,I.t,540,50,b);const y=50+b.h+110;
-  for(let i=0;i<7;i++){const dw=(i+1)%7,on=dw===I.dw,x=120+i*140,L=()=>T(c,DIAS[dw][0],x,y+19,{s:54,w:800,al:'center',col:on?onCol(acc2()):ink()});
+  for(let i=0;i<7;i++){const dw=(i+1)%7,on=dw===I.dw,x=120+i*140,L=()=>T(c,I.D[dw][0],x,y+19,{s:54,w:800,al:'center',col:on?onCol(acc2()):ink()});
     if(on){dot(c,x,y,64,acc2());noSh(c,L)}else{c.beginPath();c.arc(x,y,56,0,Math.PI*2);c.strokeStyle=ink();c.lineWidth=4;c.globalAlpha=.6;c.stroke();c.globalAlpha=1;L()}
     T(c,sameWeek(I.date,dw).getDate(),x,y+120,{s:34,w:on?800:500,al:'center',a:on?1:.8})}
   subL(c,I.sub,y+200,{s:42,w:600});
 }},
 {id:'mesgrade',name:'Calendário do mês',cat:'mes',need:d=>!!whenOf(d,'mes'),why:'data',draw(c,d,m){
   const I=dInfo(d,m,'mes'),b=box(c,I.t,F.os,700,250,900,240);put(c,I.t,540,40,b,{col:acc2()});let y=40+b.h+90;
-  for(let i=0;i<7;i++)T(c,DIAS[(i+1)%7][0],120+i*140,y,{s:36,w:800,al:'center',a:.75});
+  for(let i=0;i<7;i++)T(c,I.D[(i+1)%7][0],120+i*140,y,{s:36,w:800,al:'center',a:.75});
   ln(c,60,y+26,1020,y+26,3,ink(),.6);y+=98;
   const off=(new Date(I.y,I.mo,1).getDay()+6)%7;
   for(let n=1;n<=I.dim;n++){const q=off+n-1,x=120+(q%7)*140,yy=y+Math.floor(q/7)*96;
@@ -1886,7 +1894,7 @@ const TPL=[
 {id:'mescarimbo',name:'Carimbo postal',cat:'mes',need:d=>!!(whenOf(d,'mes')||{}).day,why:'dia',draw(c,d,m){
   const I=dInfo(d,m,'mes'),cx=370,cy=360,R=290,col=ink();c.save();c.translate(540,360);c.rotate(-.1);c.translate(-540,-360);
   for(const [r,w] of [[R,12],[R-24,4],[R-112,4]]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
-  const top=(d.local||m.word).toUpperCase().slice(0,26),bot=`${DIAS[I.dw]} · ${I.y}`.toUpperCase();
+  const top=(d.local||m.word).toUpperCase().slice(0,26),bot=`${I.D[I.dw]} · ${I.y}`.toUpperCase();
   arc(c,top,cx,cy,R-86,F.s,800,fit(c,top,F.s,800,50,560),{col});arc(c,bot,cx,cy,R-50,F.s,800,38,{col,low:true});
   const n=String(I.day),g=box(c,n,F.a,400,190,240,150);put(c,n,cx,cy-118,g,{col:acc2()});
   const t=I.t.toUpperCase(),b=box(c,t,F.a,400,84,310,66);put(c,t,cx,cy+56,b,{col});
@@ -1896,7 +1904,7 @@ const TPL=[
 {id:'mesano',name:'O ano em pontos',cat:'mes',need:d=>!!whenOf(d,'mes'),why:'data',draw(c,d,m){
   const I=dInfo(d,m,'mes'),t=I.t.toUpperCase(),b=box(c,t,F.a,400,260,940,220);put(c,t,540,40,b);let y=40+b.h+70;
   for(let mo=0;mo<12;mo++){const n=new Date(I.y,mo+1,0).getDate(),now=mo===I.mo,col=now?acc2():ink();
-    T(c,MES[mo].toUpperCase(),60,y+13,{f:F.m,s:30,w:700,col,a:mo<=I.mo?1:.5});
+    T(c,I.ms[mo],60,y+13,{f:F.m,s:30,w:700,col,a:mo<=I.mo?1:.5});
     for(let k=1;k<=n;k++){c.globalAlpha=mo<I.mo||now&&(!I.day||k<=I.day)?1:.35;dot(c,160+(k-1)*28.4,y+2,now&&k===I.day?15:9,col);c.globalAlpha=1}
     y+=48}
   subL(c,I.sub,y+50,{s:42,w:600});
@@ -2111,13 +2119,15 @@ function dateUI(){
   const on=O.cat==='sem'||O.cat==='mes';$('#dates').hidden=!on;if(!on)return;
   $$('#dates [data-d]').forEach(x=>{x.hidden=x.dataset.d!==O.cat});
   const d=data(),W=whenOf(d,'sem'),D=whenOf(d,'mes'),dw=W?W.dw:5,mo=D?D.mo:11;
-  const seg=(id,k,L)=>{const x=$('#'+id),ls=L.map(q=>q[1]).join('|');
+  const seg=(id,k,L,cur=O[k]??null)=>{const x=$('#'+id),ls=L.map(q=>q[1]).join('|');
     if(x.dataset.l!==ls){x.dataset.l=ls;x.textContent='';L.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.dataset.v=JSON.stringify(v);x.appendChild(b)})}
-    [...x.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===JSON.stringify(O[k]??null)))};
-  seg('dwSeg','dw',[[null,'Do treino'],...[1,2,3,4,5,6,0].map(i=>[i,DIAS[i].slice(0,3)])]);
-  seg('wtxSeg','wtx',[['nome',DIAS[dw]],...(dw%6?[['feira',DIAS[dw]+'-feira']]:[]),['curto',DIAS[dw].slice(0,3)],['giria',DIAG[dw]]]);
-  seg('moSeg','mo',[[null,'Do treino'],...MESN.map((n,i)=>[i,n.slice(0,3)])]);
-  seg('mtxSeg','mtx',[['nome',MESN[mo]],['curto',MESN[mo].slice(0,3)],['ola','Olá, '+MESN[mo].toLowerCase()]]);
+    [...x.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===JSON.stringify(cur)))};
+  const en=O.lang==='en',sd=en?DIASEN:DIAS,sm=en?MESEN:MESN,td=dayTx(dw),tm=monTx(mo);
+  seg('langSeg','lang',[['pt','Português'],['en','Inglês']]);
+  seg('dwSeg','dw',[[null,'Do treino'],...[1,2,3,4,5,6,0].map(i=>[i,sd[i].slice(0,3)])]);
+  seg('wtxSeg','wtx',td,pickTx(td,O.wtx)[0]);
+  seg('moSeg','mo',[[null,'Do treino'],...sm.map((n,i)=>[i,n.slice(0,3)])]);
+  seg('mtxSeg','mtx',tm,pickTx(tm,O.mtx)[0]);
   seg('dsubSeg','dsub',[['data','Data'],['treino','Números do treino'],['nada','Nada']]);
 }
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=[...b.parentNode.children].indexOf(b),id=b.parentNode.id;O[k]=JSON.parse(b.dataset.v);save();render();if(!b.isConnected)$('#'+id).children[i]?.focus()});

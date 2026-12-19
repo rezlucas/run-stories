@@ -4,7 +4,7 @@ Página única (HTML + canvas, sem backend) que transforma uma atividade do Stra
 
 - Cole o texto da atividade (strava.com → Ctrl+A, Ctrl+C) ou envie o GPX exportado.
 - Mais de 100 modelos: números, texto, rota e mapa, parciais, crossfit e hybrid, Murph, logo do grupo, dia da semana e mês.
-- Dia da semana e Mês: a data vem do treino, ou você escolhe o dia ou o mês nos botões em cima dos modelos. O texto pode ser o nome, a forma curta ou "Sextou" e "Olá, dezembro".
+- Dia da semana e Mês: a data vem do treino, ou você escolhe o dia ou o mês nos botões em cima dos modelos. O texto pode ser o nome, a forma curta ou "Sextou" e "Olá, dezembro". Também em inglês ("Friday", "Happy Friday", "Hello, December").
 - Copie o PNG e cole no story, ou baixe o story pronto com a sua foto.
 
 ## Testes
