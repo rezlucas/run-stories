@@ -104,6 +104,19 @@ f.onload=async()=>{
       out.textContent='datas '+t.id;await new Promise(r=>setTimeout(r))}
     Object.assign(O,{dw:null,mo:null,wtx:'nome',mtx:'nome',dsub:'data',lang:'pt'});
   }
+  /* música: com e sem capa, nomes curtos e compridos (?sheet=mus&mus=0) */
+  if(!SHEET||SHEET==='mus'){
+    const art=document.createElement('canvas');art.width=art.height=600;const ax=art.getContext('2d'),gr=ax.createLinearGradient(0,0,600,600);gr.addColorStop(0,'#1b2a6b');gr.addColorStop(1,'#e0559a');ax.fillStyle=gr;ax.fillRect(0,0,600,600);ax.fillStyle='#ffd84d';ax.beginPath();ax.arc(300,330,150,0,7);ax.fill();
+    const A=[{t:'Blinding Lights',a:'The Weeknd',im:art},{t:'Evidências',a:'Chitãozinho & Xororó',im:null},{t:'Uma música com o nome comprido demais para caber em uma linha só (feat. Muita Gente)',a:'Um Artista com Nome Bem Comprido & Os Convidados da Orquestra',im:art},{t:'Hino',a:'',im:null},{t:'Supercalifragilisticexpialidocious',a:'Julie Andrews',im:art}];
+    const sets=[A.slice(0,1),[A[1]],[A[2]],[A[3]],[A[4]],A];
+    for(const [si,L] of sets.entries()){if(SHEET&&si!==+(q.get('mus')||0))continue;RS.MUS.list=L;RS.MUS.cur=0;
+      for(const [sp,fl] of [['run',S('run').f],['cross',{titulo:'Murph',res:'For time · Colete 9 kg'}],['run',{}]]){const d=RS.build({data:'19 dez 2026',...fl},sp,{}),m=RS.M(d);
+        for(const t of RS.TPL.filter(t=>t.cat==='mus'&&t.need(d))){w.RS_BAD=[];res.count++;const tag='mus'+si+sp+'/'+t.id;let cv;try{cv=RS.drawRaw(t,d,m)}catch(e){res.errors.push(tag+': '+e.message);continue}
+          if(w.RS_BAD.length)res.bad.push(tag+': '+w.RS_BAD.join(' | '));const W=cv.width,H=cv.height,p=cv.getContext('2d').getImageData(0,0,W,H).data;let e=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((x<4||x>=W-4||y<4||y>=H-4)&&p[(y*W+x)*4+3]>60)e++;if(e>20)res.edge.push(tag+': '+e);
+          if(SHEET){const tr=RS.renderOne(t,d,m),fig=document.createElement('figure');fig.innerHTML='<img src="'+tr.toDataURL()+'"><figcaption>'+t.id+'</figcaption>';sheet.appendChild(fig)}}
+        if(SHEET)break}}
+    RS.MUS.list=[];
+  }
   out.textContent=JSON.stringify(res,null,1);document.title='pronto';
 };
 </script></body></html>

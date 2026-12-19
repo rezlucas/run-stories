@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stories de treino</title>
-<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o print das parciais, o texto da atividade ou um GPX, e a página desenha mais de 100 modelos de números, texto, rota, parciais, dia da semana e mês para copiar como PNG.">
+<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o print das parciais, o texto da atividade ou um GPX, e a página desenha mais de 100 modelos de números, texto, rota, parciais, dia da semana, mês e música do YouTube Music para copiar como PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Alfa+Slab+One&family=DynaPuff:wght@700&family=Oleo+Script:wght@700&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:ital,wght@0,900;1,900&family=Press+Start+2P&family=Racing+Sans+One&family=Shrikhand&family=Tilt+Neon&family=Saira+Stencil+One&family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -75,6 +75,10 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 #status{font-size:14px;color:var(--mute)}
 .cats{margin-bottom:18px}
 .cats button{flex:0 1 auto}
+.musl{display:flex;flex-wrap:wrap;gap:8px}.musl input{flex:1 1 220px;background:var(--bg)}#musMsg:empty,#musList:empty{display:none}#musMsg{color:var(--ink);font-weight:600}
+.musr{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.musc{flex:0 0 84px;height:84px;border-radius:10px;overflow:hidden;background:var(--acc)}.musc img{width:100%;height:100%;object-fit:cover;display:block}
+.musf{flex:1;display:grid;gap:6px}.musf input[type=text]{background:var(--bg)}.musb{display:flex;flex-wrap:wrap;gap:6px}
+.musb button,.musx{font:700 14px "Inter Tight",sans-serif;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ink);display:inline-flex;align-items:center;margin:0;cursor:pointer;position:relative}.musx{color:var(--ink)}.musx input{position:absolute;opacity:0;width:1px;height:1px}.musx:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .dates{display:grid;gap:12px;margin:0 0 20px;padding:14px;background:var(--field);border-radius:12px}.dates .seg button{flex:0 1 auto;font-size:14px;padding:0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
 .card h3{font:800 16px "Inter Tight",sans-serif;margin:0 0 8px}
@@ -210,7 +214,15 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <button type="button" data-v="murph" hidden>Murph</button>
 <button type="button" data-v="sem">Dia da semana</button>
 <button type="button" data-v="mes">Mês</button>
+<button type="button" data-v="mus">Música</button>
 <button type="button" data-v="logo">Logo</button>
+</div>
+<div class="dates" id="music" hidden>
+<div><label for="musLink">Link da música</label>
+<div class="musl"><input type="text" id="musLink" autocomplete="off" placeholder="https://music.youtube.com/watch?v=…"><button type="button" id="musPaste">Colar link</button><button type="button" id="musAdd">Adicionar</button></div>
+<p class="hint">No YouTube Music, abra a música, toque em Compartilhar e em Copiar link. São até 5 músicas: a principal aparece nos modelos, e todas entram na Trilha do treino. Sem link, escreva Artista - Música.</p>
+<p class="hint" id="musMsg" role="status"></p></div>
+<div id="musList"></div>
 </div>
 <div class="dates" id="dates" hidden>
 <div><label>Idioma</label><div class="seg" id="langSeg" role="group" aria-label="Idioma"></div></div>
@@ -254,6 +266,25 @@ const num=v=>{let s=String(v||'').replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.tes
 const fDate=d=>`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
 const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const MI=1.609344;
+/* ---------- música: link do YouTube Music ---------- */
+/* código do vídeo em music.youtube.com/watch?v=, youtu.be/, youtube.com/shorts/ etc., mesmo no meio de um texto */
+function ytId(s){
+  const m=String(s||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i);return m?m[1]:'';
+}
+/* título e artista a partir do que o YouTube informa: "Rick Astley - Never Gonna Give You Up (Official Video)" */
+function songOf(title,author){
+  const topic=/\s+-\s+(?:Topic|Tema|Tópico)$/i.test(author||''),key=s=>plain(String(s||'')).replace(/vevo$|official$|oficial$/g,'').replace(/[^a-z0-9]/g,'');
+  let au=String(author||'').replace(/\s+-\s+(?:Topic|Tema|Tópico)$/i,'').replace(/\s*VEVO$/,'').replace(/\s+(?:official|oficial)$/i,'').trim(),t=String(title||'').trim();
+  if(/VEVO$/.test(author||''))au=au.replace(/([a-zà-ú])([A-Z])/g,'$1 $2');
+  if(topic)return {t,a:au};
+  const junk=/official|oficial|v[ií]deo|\bclipe?\b|[aá]udio|lyrics?|\bletra|legendad|visuali[sz]er|remaster|\b4k\b|\bhd\b|\bhq\b|\bm\/?v\b/i;
+  t=t.replace(/[([{][^()[\]{}]*[)\]}]/g,x=>junk.test(x)?' ':x).replace(/(?:\s#[\p{L}\p{N}_]+)+\s*$/gu,'').replace(/\s*[|｜].*$/,x=>/^\s*[|｜]\s*$/.test(x)||t.search(/[|｜]/)>2?'':x)
+    .replace(/\s+(?:official\s+(?:music\s+)?(?:video|audio)|(?:clipe|v[ií]deo|[aá]udio)\s+oficial|lyrics?(?:\s+video)?)\s*$/i,'').replace(/\s{2,}/g,' ').trim();
+  const m=t.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if(m){const L=m[1].trim(),R=m[2].trim(),k=key(author);return k&&key(R)===k&&key(L)!==k?{t:L,a:R}:{t:R.replace(/^["“](.+)["”]$/,'$1'),a:L}}
+  return {t:t||String(title||'').trim(),a:au};
+}
+
 /* ---------- datas: dia da semana e mês ---------- */
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],DIAG=['Domingou','Segundou','Terçou','Quartou','Quintou','Sextou','Sabadou'];
 const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -1084,6 +1115,37 @@ const DSTYLES=[
 }]
 ];
 
+/* ---------- ajudas dos modelos de música ---------- */
+const MUS={list:[],cur:0};/* cada música: {id,t,a,img (endereço da capa já recortada),im (imagem carregada)} */
+const hasMus=()=>MUS.list.length>0,songNow=()=>MUS.list[MUS.cur]||MUS.list[0];
+function note(c,x,y,s,col){c.save();c.translate(x-s/2,y-s/2);c.scale(s/100,s/100);c.fillStyle=col;
+  for(const [a,b] of [[26,80],[74,70]]){c.save();c.translate(a,b);c.rotate(-.35);c.beginPath();c.ellipse(0,0,16,12,0,0,Math.PI*2);c.fill();c.restore()}
+  c.beginPath();c.moveTo(34,80);c.lineTo(34,22);c.lineTo(90,10);c.lineTo(90,70);c.lineTo(82,70);c.lineTo(82,32);c.lineTo(42,40);c.lineTo(42,80);c.closePath();c.fill();c.restore()}
+/* capa quadrada; sem capa, um fundo na cor de destaque com uma nota */
+function cover(c,S,x,y,w,r=0){
+  c.save();rr(c,x,y,w,w,r);c.clip();noSh(c,()=>{
+    if(S.im)c.drawImage(S.im,x,y,w,w);
+    else{const g=c.createLinearGradient(x,y,x+w,y+w);g.addColorStop(0,O.acc);g.addColorStop(1,mix(O.acc,'#000000',.45));c.fillStyle=g;c.fillRect(x,y,w,w);note(c,x+w/2,y+w/2,w*.5,onAcc())}});c.restore();
+}
+/* texto em até n linhas: diminui a letra até caber; devolve a base da última linha */
+function lines(c,str,x,y,maxW,n,{s=60,f=F.s,w=800,lh=1.12,min=.45,...o}={}){
+  let z=s,L;for(;;z-=2){c.font=`${o.it?'italic ':''}${w} ${z}px ${f}`;L=wrap(c,str,maxW);if(L.length<=n&&L.every(l=>c.measureText(l).width<=maxW)||z<=s*min)break}
+  if(L.length>n){L=L.slice(0,n);L[n-1]+='…'}
+  L.forEach((l,i)=>T(c,l,x,y+z*.8+i*z*lh,{s:fit(c,l,f,w,z,maxW,o.it),f,w,...o}));return y+z*.8+(L.length-1)*z*lh;
+}
+/* mede a altura do texto sem desenhar na figurinha */
+const linesH=(...a)=>lines(document.createElement('canvas').getContext('2d'),...a);
+function vinyl(c,S,cx,cy,R){
+  dot(c,cx,cy,R,'#141414');noSh(c,()=>{
+    for(let r=R*.97,i=0;r>R*.44;r-=R*.022,i++){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=i%6?'rgba(255,255,255,.07)':'rgba(0,0,0,.7)';c.lineWidth=i%6?2:4;c.stroke()}
+    for(const a of [-.95,2.19]){c.save();c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R*.98,a-.28,a+.28);c.closePath();c.clip();const g=c.createRadialGradient(cx,cy,R*.4,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,.04)');g.addColorStop(.6,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,.06)');c.fillStyle=g;c.fillRect(cx-R,cy-R,2*R,2*R);c.restore()}
+    const q=R*.42;c.save();c.beginPath();c.arc(cx,cy,q,0,Math.PI*2);c.clip();cover(c,S,cx-q,cy-q,q*2);c.restore();
+    c.beginPath();c.arc(cx,cy,q,0,Math.PI*2);c.strokeStyle='#0b0b0b';c.lineWidth=5;c.stroke();dot(c,cx,cy,R*.045,'#0b0b0b');dot(c,cx,cy,R*.02,'#e9e9e9');
+  });
+}
+function eqBars(c,cx,base,w,h,n,col){const g=w/n;for(let i=0;i<n;i++){const k=.25+.75*Math.abs(Math.sin(i*1.7+1)*Math.cos(i*.6+.4));rr(c,cx-w/2+i*g+g*.18,base-h*k,g*.64,h*k,g*.2);c.fillStyle=col;c.fill()}}
+const songSub=d=>d.sec||d.km?[d.km&&fD(d.km)+' km',d.sec&&fT(d.sec)].filter(Boolean).join('  ·  '):'';
+
 const TPL=[
 /* ----- números ----- */
 {id:'grandao',name:'Grandão',cat:'num',draw(c,d,m){
@@ -1908,9 +1970,84 @@ const TPL=[
     for(let k=1;k<=n;k++){c.globalAlpha=mo<I.mo||now&&(!I.day||k<=I.day)?1:.35;dot(c,160+(k-1)*28.4,y+2,now&&k===I.day?15:9,col);c.globalAlpha=1}
     y+=48}
   subL(c,I.sub,y+50,{s:42,w:600});
+}},
+/* ----- música ----- */
+{id:'musvinil',name:'Disco de vinil',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),R=410;vinyl(c,S,520,450,R);
+  /* braço do toca-discos */
+  c.save();c.strokeStyle='#d9dde0';c.lineCap=c.lineJoin='round';c.lineWidth=15;c.beginPath();c.moveTo(972,96);c.lineTo(950,470);c.lineTo(806,640);c.stroke();c.restore();
+  dot(c,972,96,48,'#b4babe');noSh(c,()=>dot(c,972,96,24,'#6f777c'));c.save();c.translate(806,640);c.rotate(.7);rr(c,-21,-16,42,78,8);c.fillStyle=acc2();c.fill();c.restore();
+  let y=lines(c,S.t,540,910,940,2,{s:84,al:'center'});if(S.a)lines(c,S.a,540,y+38,940,1,{s:50,w:600,al:'center',col:acc2()});
+}},
+{id:'muscapa',name:'Capa e disco',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow();vinyl(c,S,735,340,268);rr(c,60,50,580,580,10);c.fillStyle='#111';c.fill();cover(c,S,60,50,580,10);
+  let y=lines(c,S.t,60,690,960,2,{s:88});if(S.a)lines(c,S.a,60,y+36,960,1,{s:52,w:600,col:acc2()});
+}},
+{id:'musk7',name:'Fita cassete',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),X=60,Y=50,W=960,H=610,K='#23211f';
+  c.save();c.translate(540,355);c.rotate(-.03);c.translate(-540,-355);
+  rr(c,X,Y,W,H,40);const g=c.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,'#3a3d42');g.addColorStop(1,'#1d1f22');c.fillStyle=g;c.fill();
+  noSh(c,()=>{
+    for(const [x,y] of [[X+34,Y+34],[X+W-34,Y+34],[X+34,Y+H-34],[X+W-34,Y+H-34]]){dot(c,x,y,13,'#878d93');ln(c,x-7,y-7,x+7,y+7,4,'#3a3d42')}
+    rr(c,X+70,Y+50,W-140,400,22);c.fillStyle='#f7f1e1';c.fill();
+    c.save();rr(c,X+70,Y+50,W-140,400,22);c.clip();[O.acc,mix(O.acc,'#ffd166',.5),mix(O.acc,'#ffd166',.95)].forEach((k,i)=>{c.fillStyle=k;c.fillRect(X+70,Y+226+i*75,W-140,75)});c.restore();
+    T(c,'A',X+100,Y+128,{f:F.a,w:400,s:64,col:K});ln(c,X+160,Y+134,X+W-100,Y+134,3,K,.45);ln(c,X+160,Y+204,X+W-100,Y+204,3,K,.45);
+    lines(c,S.t,X+176,Y+62,W-290,1,{f:F.h,w:600,s:78,min:.6,col:K});const s=[S.a,d.date].filter(Boolean).join('  ·  ');lines(c,s,X+176,Y+149,W-290,1,{f:F.h,w:600,s:56,min:.65,col:K,a:.85});
+    rr(c,X+210,Y+262,W-420,150,75);c.fillStyle='#17181a';c.fill();
+    rr(c,X+390,Y+290,W-780,94,10);c.fillStyle='#4d3a2c';c.fill();
+    for(const [x,r] of [[X+292,64],[X+W-292,52]]){dot(c,x,Y+337,r,'#4d3a2c');dot(c,x,Y+337,42,'#f2f2f0');for(let i=0;i<6;i++){c.save();c.translate(x,Y+337);c.rotate(i*Math.PI/3+.2);c.fillStyle='#17181a';c.fillRect(-5,-42,10,17);c.restore()}dot(c,x,Y+337,15,'#17181a')}
+    c.beginPath();c.moveTo(X+190,Y+H);c.lineTo(X+225,Y+490);c.lineTo(X+W-225,Y+490);c.lineTo(X+W-190,Y+H);c.closePath();c.fillStyle='#2b2e32';c.fill();c.strokeStyle='#55595f';c.lineWidth=4;c.stroke();
+    for(const x of [X+290,X+W-290])dot(c,x,Y+556,19,'#0e0f10');for(const x of [X+390,X+W-390]){c.fillStyle='#0e0f10';c.fillRect(x-14,Y+540,28,28)}
+  });c.restore();
+}},
+{id:'musplayer',name:'Player',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),X=170,W=740,P=50,CW=W-2*P;const top=40+P+CW+40,e0=linesH(S.t,X+P,top,CW,2,{s:60}),H=(S.a?linesH(S.a,X+P,e0+24,CW,1,{s:40,w:500}):e0)+52+166-40;
+  rr(c,X,40,W,H,56);c.fillStyle='rgba(18,18,20,.94)';c.fill();noSh(c,()=>{
+    cover(c,S,X+P,40+P,CW,28);let y=lines(c,S.t,X+P,40+P+CW+40,CW,2,{s:60,col:'#fff'});if(S.a)lines(c,S.a,X+P,y+24,CW,1,{s:40,w:500,col:'#ffffff',a:.75});
+    y=40+H-166;const p=.42;ln(c,X+P,y,X+W-P,y,9,'#ffffff',.28);ln(c,X+P,y,X+P+CW*p,y,9,O.acc);dot(c,X+P+CW*p,y,16,'#ffffff');
+    y+=88;dot(c,540,y,50,'#ffffff');c.fillStyle='#121214';rr(c,521,y-21,13,42,3);c.fill();rr(c,546,y-21,13,42,3);c.fill();
+    for(const s of [-1,1]){c.fillStyle='#ffffff';const x=540+s*160;c.beginPath();c.moveTo(x-s*22,y-24);c.lineTo(x+s*16,y);c.lineTo(x-s*22,y+24);c.closePath();c.fill();c.fillRect(x+(s>0?16:-23),y-24,7,48)}
+  });
+}},
+{id:'muspolaroid',name:'Polaroid da capa',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),K='#222';c.save();c.translate(540,560);c.rotate(.045);c.translate(-540,-560);
+  rr(c,170,80,740,950,10);c.fillStyle='#fdfcf8';c.fill();noSh(c,()=>{cover(c,S,215,125,650,4);
+    const y=lines(c,S.t,540,800,650,2,{f:F.h,w:600,s:88,lh:.85,al:'center',col:K});if(S.a)T(c,S.a,540,y+68,{f:F.h,w:600,s:fit(c,S.a,F.h,600,56,650),al:'center',col:K,a:.75})});
+  c.save();c.translate(540,84);c.rotate(-.06);c.globalAlpha=.85;c.fillStyle=O.acc;c.fillRect(-125,-32,250,64);c.restore();c.restore();
+}},
+{id:'musingresso',name:'Ingresso de show',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),X=50,Y=50,W=980,H=470,N=730,K='#1c1a18',o=document.createElement('canvas');o.width=1080;o.height=560;const x=o.getContext('2d');
+  rr(x,X,Y,W,H,26);x.fillStyle='#f8f1df';x.fill();x.save();rr(x,X,Y,W,H,26);x.clip();x.fillStyle=O.acc;x.fillRect(X+N,Y,W-N,H);x.restore();
+  cover(x,S,X+36,Y+36,250,10);const L=X+318,mw=N-354;
+  T(x,'TOCANDO NO TREINO',L,Y+66,{s:26,w:800,ls:3,col:K,a:.7});const y=lines(x,(S.a||S.t).toUpperCase(),L,Y+92,mw,2,{f:F.a,w:400,s:78,lh:1.1,col:K});
+  if(S.a)lines(x,S.t,L,y+22,mw,1,{s:42,w:600,col:K});
+  ln(x,X+36,Y+320,X+N-36,Y+320,3,K,.3);[['DATA',d.date.toUpperCase()],[m.hero.u==='QUILÔMETROS'?'DISTÂNCIA':m.hero.u,m.hero.v+(m.hero.s?' '+m.hero.s:'')],d.km&&d.sec?['TEMPO',fT(d.sec)]:['TREINO',m.word]].forEach(([l,v],i)=>{const q=X+36+i*224;T(x,l,q,Y+366,{s:fit(x,l,F.s,700,24,205),w:700,col:K,a:.65});T(x,v,q,Y+418,{s:fit(x,v,F.s,800,42,205),w:800,col:K})});
+  x.save();x.translate(X+N+72,Y+H/2);x.rotate(-Math.PI/2);T(x,'SETOR FONES',0,0,{f:F.a,w:400,s:54,al:'center',col:onAcc(),ls:3});let b=-190;for(let i=0;b<190;i++){const w=3+Math.floor(rnd(i+5)*4)*3;if(i%2===0){x.fillStyle=onAcc();x.fillRect(b,40,Math.min(w,190-b),90)}b+=w}x.restore();
+  x.globalCompositeOperation='destination-out';dot(x,X+N,Y,26,'#000');dot(x,X+N,Y+H,26,'#000');for(let q=Y+48;q<Y+H-36;q+=26)dot(x,X+N,q,5,'#000');
+  c.drawImage(o,0,0);
+}},
+{id:'musneon',name:'Tocando agora',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),A=O.acc,lt=mix(A,'#ffffff',.82),Y=70,t0=linesH(S.t,540,Y+275,780,2,{f:F.ne,w:400,s:98,lh:1.1}),H=(S.a?linesH(S.a,540,t0+34,780,1,{f:F.ne,w:400,s:52}):t0)+70-Y;
+  const glow=(bl,f)=>{const s=[c.shadowColor,c.shadowBlur,c.shadowOffsetY];c.shadowColor=A;c.shadowOffsetY=0;for(const q of bl){c.shadowBlur=q;f()}[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=s};
+  glow([50,18],()=>{rr(c,90,Y,900,H,54);c.strokeStyle=lt;c.lineWidth=9;c.stroke()});
+  glow([34,12],()=>{eqBars(c,540,Y+160,360,100,15,lt)});
+  glow([24],()=>T(c,'TOCANDO AGORA',540,Y+232,{f:F.ne,w:400,s:44,ls:8,al:'center',col:lt}));
+  let y;glow([60,26,10],()=>{y=lines(c,S.t,540,Y+275,780,2,{f:F.ne,w:400,s:98,lh:1.1,al:'center',col:'#ffffff'})});
+  if(S.a)glow([24],()=>lines(c,S.a,540,y+34,780,1,{f:F.ne,w:400,s:52,al:'center',col:lt}));
+}},
+{id:'mustreino',name:'Música e treino',cat:'mus',need:hasMus,why:'mus',draw(c,d,m){
+  const S=songNow(),h=m.hero,v=h.v+(h.s?' '+h.s:''),b=box(c,v,F.a,400,330,960,270);put(c,v,540,40,b);let y=40+b.h+84;
+  const w=T(c,'AO SOM DE',540,y,{s:44,w:800,al:'center',ls:8,col:acc2()})/2+34;ln(c,60,y-15,540-w,y-15,4,ink(),.6);ln(c,540+w,y-15,1020,y-15,4,ink(),.6);y+=50;
+  rr(c,60,y,270,270,18);c.fillStyle='#111';c.fill();cover(c,S,60,y,270,18);const e=lines(c,S.t,366,y+34,654,2,{s:72});if(S.a)lines(c,S.a,366,e+30,654,1,{s:46,w:500,a:.85});
+  const r=m.rest.slice(0,3).map(x=>x[1]).join('  ·  ');if(r)T(c,r,540,y+350,{s:fit(c,r,F.s,600,44,960),w:600,al:'center'});
+}},
+{id:'muslista',name:'Trilha do treino',cat:'mus',need:()=>MUS.list.length>1,why:'mus2',draw(c,d,m){
+  T(c,'TRILHA DO TREINO',60,130,{f:F.a,w:400,s:fit(c,'TRILHA DO TREINO',F.a,400,130,960)});const s=[songSub(d),d.date].filter(Boolean).join('  ·  ');T(c,s,60,196,{s:fit(c,s,F.s,700,40,960),w:700,col:acc2()});
+  let y=240;MUS.list.forEach((S,i)=>{ln(c,60,y,1020,y,3,ink(),.4);T(c,i+1,92,y+106,{f:F.a,w:400,s:66,al:'center',col:acc2()});rr(c,146,y+18,128,128,12);c.fillStyle='#111';c.fill();cover(c,S,146,y+18,128,12);
+    lines(c,S.t,304,y+(S.a?38:60),716,1,{s:50,min:.7});if(S.a)lines(c,S.a,304,y+98,716,1,{s:38,w:500,a:.85,min:.8});y+=164});
 }}
 ];
-const WHY={data:'Escreva a data como 19 dez 2026, ou escolha o dia ou o mês nos botões em cima dos modelos',dia:'Escolha Do treino nos botões de mês, para o modelo saber o dia',rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',murph:'Escolha Crossfit e toque em Murph, em Treinos prontos',rounds:'Toque em Murph em 20 rounds, em Treinos prontos',exv:'Registre tempo, repetições ou distância em pelo menos 2 exercícios',exr:'Registre as repetições dos exercícios em Dados',ex:'Adicione os exercícios em Dados',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',logo:'Escolha ou envie a logo do grupo em Estilo',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
+const WHY={mus:'Cole o link de uma música do YouTube Music na categoria Música',mus2:'Adicione pelo menos 2 músicas na categoria Música',data:'Escreva a data como 19 dez 2026, ou escolha o dia ou o mês nos botões em cima dos modelos',dia:'Escolha Do treino nos botões de mês, para o modelo saber o dia',rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',murph:'Escolha Crossfit e toque em Murph, em Treinos prontos',rounds:'Toque em Murph em 20 rounds, em Treinos prontos',exv:'Registre tempo, repetições ou distância em pelo menos 2 exercícios',exr:'Registre as repetições dos exercícios em Dados',ex:'Adicione os exercícios em Dados',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',logo:'Escolha ou envie a logo do grupo em Estilo',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
 
 function trim(cv,p=28){
   const c=cv.getContext('2d'),w=cv.width,h=cv.height,a=new Uint32Array(c.getImageData(0,0,w,h).data.buffer);
@@ -1938,7 +2075,7 @@ function place(w,h){
 const frameBg=()=>photo?`url("${photo.src}")`:lum(ink())>.5?'linear-gradient(165deg,#56646b,#262e33 55%,#101416)':'linear-gradient(165deg,#f2f3ef,#cfd6d2)';
 
 async function render(){
-  exSync();dateUI();
+  exSync();dateUI();musUI();
   if(busy){again=true;return}busy=true;
   $('#status').textContent='Gerando…';
   const d=data(),m=M(d),g=$('#grid'),locked={};g.innerHTML='';
@@ -2134,6 +2271,66 @@ $('#dates').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#acc').addEventListener('input',e=>{O.acc=e.target.value;later()});
 $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
+
+/* ---------- música: painel, busca no YouTube e capa ---------- */
+const MUSMAX=5,musSay=t=>{$('#musMsg').textContent=t};
+const musSave=()=>{try{localStorage.setItem('rs-mus',JSON.stringify({cur:MUS.cur,list:MUS.list.map(({id,t,a,img})=>({id,t,a,img}))}))}catch(_){}};
+/* recorta o quadrado do meio; nas imagens 4:3 do YouTube, sem as faixas pretas de cima e de baixo */
+function squareCover(im,yt){
+  const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,yt&&w/h<1.5?h*.75:h),cv=document.createElement('canvas');cv.width=cv.height=600;
+  cv.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,600,600);return cv.toDataURL('image/jpeg',.86);
+}
+async function ytCover(id){
+  for(const n of ['maxresdefault','sddefault','hqdefault'])try{const im=await loadCors(`https://i.ytimg.com/vi/${id}/${n}.jpg`);if(im.naturalWidth>200)return squareCover(im,true)}catch(_){}
+  return '';
+}
+async function ytInfo(id){
+  const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
+  if(!r.ok)throw Object.assign(new Error('youtube'),{status:r.status});const j=await r.json();return songOf(j.title,j.author_name);
+}
+let musBusy=false;
+async function musAdd(txt){
+  txt=String(txt||'').trim();if(!txt||musBusy)return;
+  const id=ytId(txt);
+  if(!id&&/https?:\/\/|youtu/i.test(txt)){musSay(/list=|browse|playlist|channel|@/i.test(txt)?'Esse link é de um álbum, playlist ou artista. Abra a música, toque em Compartilhar e copie o link dela.':'Não reconheci esse link. Use o link de uma música do YouTube Music ou do YouTube.');return}
+  const old=id?MUS.list.findIndex(s=>s.id===id):-1;if(old>=0){MUS.cur=old;$('#musLink').value='';musSay('Essa música já está na lista. Ela ficou como principal.');musRows();musSave();render();return}
+  if(MUS.list.length>=MUSMAX){musSay(`São até ${MUSMAX} músicas. Remova uma para adicionar outra.`);return}
+  let S;
+  if(id){
+    musBusy=true;$('#musAdd').disabled=true;musSay('Buscando a música no YouTube…');
+    const [inf,img]=await Promise.all([ytInfo(id).catch(e=>e),ytCover(id)]);musBusy=false;$('#musAdd').disabled=false;
+    if(inf instanceof Error&&!img){musSay(inf.status?'O YouTube não achou essa música. Ela pode ser privada ou ter saído do ar.':'Não consegui falar com o YouTube. Confira a internet e tente de novo.');return}
+    const ok=!(inf instanceof Error);S={id,t:ok?inf.t:'Nome da música',a:ok?inf.a:'',img,im:img?await loadImg(img).catch(()=>null):null};
+    musSay(ok?'Pronto. Confira o nome e o artista; dá para corrigir aqui embaixo.':'Peguei a capa, mas o YouTube não liberou o nome. Escreva o nome e o artista aqui embaixo.');
+  }else{const m=txt.match(/^(.+?)\s+[-–—]\s+(.+)$/);S={id:'',t:m?m[2]:txt,a:m?m[1]:'',img:'',im:null};musSay('Música adicionada sem link. Toque em Trocar capa para colocar a imagem.')}
+  MUS.list.push(S);MUS.cur=MUS.list.length-1;$('#musLink').value='';musRows();musSave();render();
+}
+function musRows(){
+  const box=$('#musList');box.textContent='';
+  MUS.list.forEach((S,i)=>{
+    const r=document.createElement('div');r.className='musr';r.dataset.i=i;
+    r.innerHTML='<div class="musc"><img alt=""></div><div class="musf"><input type="text" class="must" aria-label="Nome da música"><input type="text" class="musa" aria-label="Artista" placeholder="Artista"><div class="musb"><button type="button" data-a="cur">Principal</button><label class="musx">Trocar capa<input type="file" accept="image/*"></label><button type="button" data-a="del">Remover</button></div></div>';
+    const im=r.querySelector('img');if(S.img)im.src=S.img;else im.hidden=true;
+    r.querySelector('.must').value=S.t;r.querySelector('.musa').value=S.a;
+    r.querySelector('[data-a=cur]').setAttribute('aria-pressed',i===MUS.cur);r.querySelector('[data-a=del]').setAttribute('aria-label','Remover '+S.t);box.appendChild(r);
+  });
+}
+const musUI=()=>{$('#music').hidden=O.cat!=='mus'};
+$('#musAdd').addEventListener('click',()=>musAdd($('#musLink').value));
+$('#musLink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();musAdd(e.target.value)}});
+$('#musLink').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&ytId(t)){e.preventDefault();e.target.value=t;musAdd(t)}});
+$('#musPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim()){musSay('Nada copiado. No YouTube Music, toque em Compartilhar e em Copiar link.');return}$('#musLink').value=t.trim();if(ytId(t)||/https?:/i.test(t))musAdd(t);else musSay('O que está copiado não é um link de música.')}
+  catch(_){musSay('O navegador não liberou a leitura. Segure o campo do link e escolha Colar.');$('#musLink').focus()}});
+$('#musList').addEventListener('input',e=>{const r=e.target.closest('.musr'),S=r&&MUS.list[r.dataset.i];if(!S||e.target.type!=='text')return;
+  if(e.target.classList.contains('must'))S.t=e.target.value.trim()||'Nome da música';else S.a=e.target.value.trim();musSave();later()});
+$('#musList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.musr').dataset.i;
+  if(b.dataset.a==='cur')MUS.cur=i;else{MUS.list.splice(i,1);if(MUS.cur>i||MUS.cur>=MUS.list.length)MUS.cur=Math.max(0,MUS.cur-1);musSay('')}
+  musRows();musSave();render();const n=$('#musList').children[Math.min(i,MUS.list.length-1)];(n?n.querySelector('[data-a=cur]'):$('#musLink')).focus()});
+$('#musList').addEventListener('change',e=>{if(e.target.type!=='file')return;const f=e.target.files[0],S=MUS.list[e.target.closest('.musr').dataset.i];if(!f||!S)return;const u=URL.createObjectURL(f);
+  loadImg(u).then(async im=>{S.img=squareCover(im);S.im=await loadImg(S.img);musRows();musSave();render()}).catch(()=>musSay('Não consegui abrir essa imagem.')).finally(()=>URL.revokeObjectURL(u))});
+try{const j=JSON.parse(localStorage.getItem('rs-mus')||'null');if(j&&Array.isArray(j.list)){MUS.list=j.list.slice(0,MUSMAX).filter(s=>s&&typeof s.t==='string').map(s=>({id:s.id||'',t:s.t,a:s.a||'',img:s.img||'',im:null}));MUS.cur=Math.max(0,Math.min(+j.cur||0,MUS.list.length-1));musRows()}}catch(_){}
+/* as capas salvas carregam antes do primeiro desenho */
+const musReady=Promise.all(MUS.list.map(S=>S.img?loadImg(S.img).then(im=>{S.im=im}).catch(()=>{S.img=''}):0));
 
 /* ---------- logo do grupo: da pasta logos/ do site ou enviada pelo celular ---------- */
 const LOGO={list:[],raw:null,cut:null,key:'',tint:{},rects:[],vid:null};
@@ -2382,11 +2579,11 @@ $('#svOut').addEventListener('click',async()=>{try{await svApi('a=logout')}catch
 })();
 
 /* ---------- início ---------- */
-window.RS={setLogoImg,LOGO,videoStory,fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
+window.RS={MUS,musAdd,musReady,setLogoImg,LOGO,videoStory,fromStrava,TPL,M,build,checks,parseText,parseSplits,parseGPX,routeFromBlob,mapFromShot,mapFromRoute,mapObj,icon,drawRaw,renderOne,SAMPLE,O,GEO,loadImg};
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
 if(saved&&saved.O)Object.assign(O,saved.O);
 if(!SP[O.sport])O.sport='run';
-if(!['all','num','txt','rota','parc','sp','murph','sem','mes','logo'].includes(O.cat))O.cat='all';
+if(!['all','num','txt','rota','parc','sp','murph','sem','mes','mus','logo'].includes(O.cat))O.cat='all';
 if(saved&&saved.f&&!saved.sample){
   isSample=false;setSport(O.sport,{sample:false});
   IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});$('#sampleTag').hidden=true;
@@ -2398,7 +2595,7 @@ $('#acc').value=O.acc;$('#shadow').checked=O.shadow;$('#pos').value=O.pos;
 $$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.ink));
 $$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.cat));
 const fonts=['400 100px "Alfa Slab One"','700 100px DynaPuff','700 100px "Oleo Script"','400 100px "Permanent Marker"','400 100px "Pirata One"','900 100px "Playfair Display"','italic 900 100px "Playfair Display"','400 100px "Press Start 2P"','400 100px "Racing Sans One"','400 100px Shrikhand','400 100px "Tilt Neon"','400 100px Anton','400 100px "Saira Stencil One"','600 100px Caveat','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
-window.RS.ready=Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(render);
+window.RS.ready=Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(()=>musReady).then(render);
 }
 </script>
 </body>

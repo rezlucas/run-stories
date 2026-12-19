@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine,exD,exR,repSum,fDist,exVal,MURPH,parseDate,sameWeek,nearMonth};')();
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine,exD,exR,repSum,fDist,exVal,MURPH,ytId,songOf,parseDate,sameWeek,nearMonth};')();
 const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
@@ -138,6 +138,18 @@ t('dia na mesma semana, de segunda a domingo',()=>{
 t('mês escolhido cai no ano mais perto',()=>{
   const y=(b,m)=>{const d=P.nearMonth(b,m);return d.getFullYear()+'-'+(d.getMonth()+1)};
   assert.equal(y(new Date(2026,11,31),0),'2027-1');assert.equal(y(new Date(2026,0,31),11),'2025-12');assert.equal(y(new Date(2026,11,31),1),'2027-2');assert.equal(y(new Date(2026,5,30),8),'2026-9');
+});
+
+/* ---------- música ---------- */
+t('ytId: formatos de link',()=>{
+  const c={'https://music.youtube.com/watch?v=J7p4bzqLvCw&si=abc':'J7p4bzqLvCw','https://music.youtube.com/watch?list=RDx&v=J7p4bzqLvCw':'J7p4bzqLvCw','https://youtu.be/4NRXx6U8ABQ?t=3':'4NRXx6U8ABQ','Ouça https://www.youtube.com/shorts/4NRXx6U8ABQ agora':'4NRXx6U8ABQ','https://music.youtube.com/playlist?list=OLAK5uy_abcdefghijk':'','https://open.spotify.com/track/123':'','':''};
+  for(const k in c)assert.equal(P.ytId(k),c[k],k);
+});
+t('songOf: título e artista limpos',()=>{
+  const c=[['Blinding Lights','The Weeknd - Topic','Blinding Lights','The Weeknd'],['The Weeknd - Blinding Lights (Official Video)','TheWeekndVEVO','Blinding Lights','The Weeknd'],["Bon Jovi - Livin' On A Prayer",'BonJoviVEVO',"Livin' On A Prayer",'Bon Jovi'],
+    ['Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)','Rick Astley','Never Gonna Give You Up','Rick Astley'],['Evidências - Chitãozinho & Xororó','Chitãozinho & Xororó','Evidências','Chitãozinho & Xororó'],['The Weeknd - Blinding Lights (lyrics) #theweeknd #music','Canal','Blinding Lights','The Weeknd'],
+    ['Tempo Perdido (Ao Vivo) | Clipe Oficial','Legião Urbana','Tempo Perdido (Ao Vivo)','Legião Urbana'],['Official Girl','Cassie - Topic','Official Girl','Cassie'],['Anti-Hero','Taylor Swift','Anti-Hero','Taylor Swift'],['Hello','AdeleVEVO','Hello','Adele']];
+  for(const [a,b,tt,ar] of c)assert.deepEqual(P.songOf(a,b),{t:tt,a:ar},a);
 });
 
 console.log(`\n${ok} ok, ${fail} falharam`);
