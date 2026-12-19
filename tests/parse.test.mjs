@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.split('/*<pure>*/')[1].split('/*</pure>*/')[0];
-const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine,exD,exR,repSum,fDist,exVal,MURPH};')();
+const P=new Function(code+';return {parseText,parseSplits,build,checks,parseTime,fP,fT,splitText,kindOf,fromStrava,decodePoly,exParse,exT,exLine,exD,exR,repSum,fDist,exVal,MURPH,parseDate,sameWeek,nearMonth};')();
 const {parseText,parseSplits,build,checks,parseTime,fP,kindOf}=P;
 
 let ok=0,fail=0;
@@ -125,6 +125,20 @@ t('nome com distância antiga continua no nome',()=>assert.deepEqual(exParse('Sk
 t('Murph: totais e tipo',()=>{const d=build({titulo:'Desafio Murph',wod:MURPH.full,tempo:'48:12'},'cross',{});assert.equal(d.reps,600);assert.equal(d.dist,3200);assert.equal(d.murph,true);assert.equal(d.kind.word,'HERO WOD');assert.equal(build({titulo:'Fran'},'cross',{}).murph,false)});
 t('soma dos tempos só vira total se todos tiverem tempo',()=>{assert.equal(build({wod:'A  1:00\nB  2:00'},'cross',{}).exTot,180);assert.equal(build({wod:'A  1:00\nB  10 reps'},'cross',{}).exTot,0)});
 t('Strava: Murph é crossfit',()=>has(fromStrava({name:'Murph 2026',sport_type:'Workout',elapsed_time:2892}).o,{sport:'cross',tempo:'48:12'}));
+
+/* ---------- datas ---------- */
+t('parseDate formatos',()=>{
+  const now=new Date(2026,11,19),f=s=>{const d=P.parseDate(s,now);return d&&[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
+  const c={'19 dez 2026':'2026-12-19','19 de dezembro de 2026':'2026-12-19','1º de março':'2026-3-1','19/12/2026':'2026-12-19','19/12/26':'2026-12-19','5/1':'2026-1-5','2026-02-03':'2026-2-3','Dec 19, 2026':'2026-12-19','sábado, 14 fev. 2026':'2026-2-14','31/02/2026':null,'ontem':null,'':null};
+  for(const k in c)assert.equal(f(k),c[k],k);
+});
+t('dia na mesma semana, de segunda a domingo',()=>{
+  const b=new Date(2026,11,19);assert.equal(P.sameWeek(b,0).getDate(),20);assert.equal(P.sameWeek(b,1).getDate(),14);assert.equal(P.sameWeek(new Date(2026,11,20),1).getDate(),14);
+});
+t('mês escolhido cai no ano mais perto',()=>{
+  const y=(b,m)=>{const d=P.nearMonth(b,m);return d.getFullYear()+'-'+(d.getMonth()+1)};
+  assert.equal(y(new Date(2026,11,31),0),'2027-1');assert.equal(y(new Date(2026,0,31),11),'2025-12');assert.equal(y(new Date(2026,11,31),1),'2027-2');assert.equal(y(new Date(2026,5,30),8),'2026-9');
+});
 
 console.log(`\n${ok} ok, ${fail} falharam`);
 process.exit(fail?1:0);

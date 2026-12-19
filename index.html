@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stories de treino</title>
-<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o print das parciais, o texto da atividade ou um GPX, e a página desenha 40 modelos de números, texto, rota, parciais e gráficos para copiar como PNG.">
+<meta name="claude:search" content="Gerador de figurinhas transparentes para stories do Instagram a partir de treinos do Strava: corrida, trail run, pedalada, crossfit e hybrid racing. A pessoa cola a figurinha copiada do Strava, um print, o print das parciais, o texto da atividade ou um GPX, e a página desenha mais de 100 modelos de números, texto, rota, parciais, dia da semana e mês para copiar como PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Saira+Stencil+One&family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Alfa+Slab+One&family=DynaPuff:wght@700&family=Oleo+Script:wght@700&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:ital,wght@0,900;1,900&family=Press+Start+2P&family=Racing+Sans+One&family=Shrikhand&family=Tilt+Neon&family=Saira+Stencil+One&family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5c5c58,#a9a9a3);--line:light-dark(#e2e2dd,#2e2e2b);--field:light-dark(#f4f4f1,#1d1d1c);--acc:#ff5a36}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -75,6 +75,7 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 #status{font-size:14px;color:var(--mute)}
 .cats{margin-bottom:18px}
 .cats button{flex:0 1 auto}
+.dates{display:grid;gap:12px;margin:0 0 20px;padding:14px;background:var(--field);border-radius:12px}.dates .seg button{flex:0 1 auto;font-size:14px;padding:0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
 .card h3{font:800 16px "Inter Tight",sans-serif;margin:0 0 8px}
 .frame{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--fbg) center/cover no-repeat}
@@ -207,7 +208,16 @@ button[aria-pressed=true],button.p{background:var(--ink);color:var(--bg)}
 <button type="button" data-v="parc">Parciais</button>
 <button type="button" data-v="sp">Da modalidade</button>
 <button type="button" data-v="murph" hidden>Murph</button>
+<button type="button" data-v="sem">Dia da semana</button>
+<button type="button" data-v="mes">Mês</button>
 <button type="button" data-v="logo">Logo</button>
+</div>
+<div class="dates" id="dates" hidden>
+<div data-d="sem"><label>Dia</label><div class="seg" id="dwSeg" role="group" aria-label="Dia da semana"></div></div>
+<div data-d="sem"><label>Texto</label><div class="seg" id="wtxSeg" role="group" aria-label="Texto do dia"></div></div>
+<div data-d="mes"><label>Mês</label><div class="seg" id="moSeg" role="group" aria-label="Mês"></div></div>
+<div data-d="mes"><label>Texto</label><div class="seg" id="mtxSeg" role="group" aria-label="Texto do mês"></div></div>
+<div><label>Linha de baixo</label><div class="seg" id="dsubSeg" role="group" aria-label="Linha de baixo"></div></div>
 </div>
 <div class="grid" id="grid"></div>
 <p class="locked" id="locked"></p>
@@ -243,6 +253,26 @@ const num=v=>{let s=String(v||'').replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.tes
 const fDate=d=>`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
 const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const MI=1.609344;
+/* ---------- datas: dia da semana e mês ---------- */
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],DIAG=['Domingou','Segundou','Terçou','Quartou','Quintou','Sextou','Sabadou'];
+const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+/* "19 dez 2026", "19 de dezembro", "19/12/2026", "19/12", "2026-12-19", "Dec 19, 2026"; null se não for uma data */
+function parseDate(str,now=new Date()){
+  const s=plain(String(str||'')),EN={feb:1,apr:3,may:4,aug:7,sep:8,oct:9,dec:11};
+  const mon=w=>{const k=w.slice(0,3),i=MES.indexOf(k);return i>=0?i:k in EN?EN[k]:-1};
+  const mk=(y,m,d)=>{y=y?+y:now.getFullYear();if(y<100)y+=2000;const x=new Date(y,m,+d);return m>=0&&m<12&&x.getMonth()===m&&x.getDate()===+d?x:null};
+  let m;
+  if(m=s.match(/(\d{4})-(\d{2})-(\d{2})/))return mk(m[1],m[2]-1,m[3]);
+  if((m=s.match(/(?<!\d)(\d{1,2})[ºo°]?\s*(?:de\s+)?([a-z]{3,})\.?,?(?:\s*(?:de\s+)?(\d{4}))?/))&&mon(m[2])>=0)return mk(m[3],mon(m[2]),m[1]);
+  if((m=s.match(/([a-z]{3,})\.?\s+(\d{1,2})(?!\d)(?:,?\s+(\d{4}))?/))&&mon(m[1])>=0)return mk(m[3],mon(m[1]),m[2]);
+  if(m=s.match(/(?<!\d)(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}|\d{2}))?(?!\d)/))return mk(m[3],m[2]-1,m[1]);
+  return null;
+}
+/* outro dia da mesma semana (segunda a domingo) */
+const sameWeek=(b,dw)=>new Date(b.getFullYear(),b.getMonth(),b.getDate()-(b.getDay()+6)%7+(dw+6)%7);
+/* mês escolhido, no ano mais perto da data: em dezembro, janeiro é o do ano que vem */
+const nearMonth=(b,mo)=>{let k=mo-b.getMonth();if(k>6)k-=12;else if(k<-5)k+=12;return new Date(b.getFullYear(),b.getMonth()+k,1)};
+
 /* "52:13", "1:02:34", "5'13", "52.13", "1h 2m", "1h02", "52m 13s", "52min" */
 function parseTime(str){
   str=String(str||'').trim();if(!str)return 0;
@@ -468,7 +498,7 @@ function build(f,sp,geo={}){
   });
   const est=exParse(v('est')),ex=sp==='hybrid'?est:exParse(v('wod'));
   const reps=ex.reduce((a,e)=>a+repSum(e.reps),0),dist=ex.reduce((a,e)=>a+(e.dist||0),0),exTot=sec||(ex.length&&ex.every(e=>e.t)?ex.reduce((a,e)=>a+e.t,0):0);
-  return {sport:sp,kind:kindOf(v('titulo'),sp,km,v('tipo')),title:v('titulo')||SP[sp].t,local:v('local'),equip:v('equip'),prev:parseTime(v('ant')),date:v('data')||fDate(new Date()),note:v('nota'),km,sec,pace,paceIn,speed,
+  return {sport:sp,kind:kindOf(v('titulo'),sp,km,v('tipo')),title:v('titulo')||SP[sp].t,local:v('local'),equip:v('equip'),prev:parseTime(v('ant')),date:v('data')||fDate(new Date()),when:v('data')?parseDate(v('data')):new Date(),note:v('nota'),km,sec,pace,paceIn,speed,
     elev:num(v('elev')),cal:num(v('cal')),hr:num(v('fc')),hrmax:num(v('fcmax')),cad:num(v('cad')),watts:num(v('watts')),
     res:v('res'),wod:v('wod').split('\n').map(l=>l.trim()).filter(Boolean),est,ex,reps,dist,exTot,murph:sp==='cross'&&isMurph(v('titulo')+' '+v('res')),splits,
     route:geo.route||null,prof:geo.prof||null,rimg:geo.rimg||null,rimgT:geo.rimgT||0,map:geo.map||null};
@@ -553,7 +583,7 @@ function fromStrava(a,st={}){
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const F={st:'"Saira Stencil One", Anton, Impact, sans-serif',a:'Anton, Impact, sans-serif',s:'"Inter Tight", Arial, sans-serif',r:'"Instrument Serif", Georgia, serif',m:'"JetBrains Mono", Consolas, monospace',h:'Caveat, "Segoe Print", cursive'};
-const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all'};
+const O={sport:'run',ink:'w',acc:'#ff5a36',shadow:true,pos:'bottom',cat:'all',dw:null,mo:null,wtx:'nome',mtx:'nome',dsub:'data'};
 const GEO={route:null,prof:null,rimg:null,rimgT:0,rurl:'',map:null};
 const OUT={};
 let photo=null,timer=0,busy=false,again=false,isSample=true;
@@ -746,6 +776,7 @@ function newAct(o,geo){
   const any=Object.keys(o).some(k=>k!=='sport')||(geo&&(geo.route||geo.rimg));
   if(!any)return false;
   if(main||isSample)blank();
+  if(main||o.data)O.dw=O.mo=null;
   realData();setGeo(geo);
   if(o.sport&&o.sport!==O.sport)setSport(o.sport,{sample:false});
   fill(o);if(!$('#data').value)$('#data').value=fDate(new Date());
@@ -907,6 +938,143 @@ const hasSpl=d=>d.splits.length>1;
 const fullP=sp=>{const f=sp.filter(s=>s.len>=.5);return (f.length?f:sp).map(s=>s.p)};
 const bestP=sp=>Math.min(...fullP(sp)),worstP=sp=>Math.max(...fullP(sp));
 const k01=(p,mn,mx)=>Math.max(0,Math.min(1,(mx-p)/((mx-mn)||1)));
+
+/* ---------- datas: dia da semana e mês em letras estilizadas ---------- */
+Object.assign(F,{gr:'Shrikhand, Anton, serif',ch:'"Racing Sans One", Anton, sans-serif',sl:'"Alfa Slab One", Anton, serif',os:'"Oleo Script", Caveat, cursive',ne:'"Tilt Neon", "Inter Tight", sans-serif',pm:'"Permanent Marker", Caveat, cursive',px:'"Press Start 2P", "JetBrains Mono", monospace',dy:'DynaPuff, "Inter Tight", sans-serif',go:'"Pirata One", "Instrument Serif", serif',pf:'"Playfair Display", "Instrument Serif", serif'});
+/* data usada pelo modelo: a do treino, ou o dia ou mês escolhido nos botões */
+function whenOf(d,cat){
+  const pick=cat==='sem'?O.dw:O.mo,man=pick!=null;let b=d.when;if(!b){if(!man)return null;b=new Date()}
+  if(man)b=cat==='sem'?sameWeek(b,pick):nearMonth(b,pick);
+  const y=b.getFullYear(),mo=b.getMonth();return {date:b,y,mo,dw:b.getDay(),day:man&&cat==='mes'?0:b.getDate(),dim:new Date(y,mo+1,0).getDate()};
+}
+function dInfo(d,m,cat){
+  const I=whenOf(d,cat),wk=cat==='sem',N=wk?DIAS[I.dw]:MESN[I.mo];
+  I.cat=cat;I.t=wk?(O.wtx==='feira'&&I.dw%6?N+'-feira':O.wtx==='curto'?N.slice(0,3):O.wtx==='giria'?DIAG[I.dw]:N):(O.mtx==='curto'?N.slice(0,3):O.mtx==='ola'?'Olá, '+N.toLowerCase():N);
+  const st=O.dsub==='treino'?m.stats.slice(0,3).map(x=>x[1]).join('  ·  '):'';
+  I.sub=O.dsub==='nada'?'':st||(wk?`${I.day} de ${MESN[I.mo].toLowerCase()} de ${I.y}`:I.day?`${DIAS[I.dw]}, dia ${I.day}`:String(I.y));
+  I.i=wk?(I.dw+6)%7:I.mo;I.n=wk?7:12;return I;
+}
+/* mede o desenho real das letras (acentos e pontas incluídos) e acha o tamanho que cabe */
+function box(c,t,f,w,max,mw,mh=420,it=false){
+  c.font=`${it?'italic ':''}${w} 200px ${f}`;c.textAlign='center';c.textBaseline='alphabetic';const q=c.measureText(t),L=q.actualBoundingBoxLeft,R=q.actualBoundingBoxRight,A=q.actualBoundingBoxAscent,D=q.actualBoundingBoxDescent;
+  const s=Math.min(max,200*mw/(L+R||1),200*mh/(A+D||1)),k=s/200;return {f,w0:w,it,s,a:A*k,h:(A+D)*k,w:(L+R)*k,dx:(L-R)/2*k};
+}
+const put=(c,t,cx,top,b,o={})=>T(c,t,cx+b.dx,top+b.a,{f:b.f,w:b.w0,s:b.s,it:b.it,al:'center',...o});
+function subL(c,t,y,{f=F.s,w=700,s=44,...o}={}){if(t)T(c,t,540,y,{f,w,s:fit(c,t,f,w,s,900,false,o.ls||0),al:'center',...o})}
+/* letras em arco: por cima do círculo, ou por baixo com low */
+function arc(c,t,cx,cy,r,f,w,s,{col=ink(),stroke=0,low=false}={}){
+  c.font=`${w} ${s}px ${f}`;const ch=[...t],ws=ch.map(x=>c.measureText(x).width+s*.04);let p=-ws.reduce((a,b)=>a+b,0)/2;
+  ch.forEach((x,i)=>{const a=(p+ws[i]/2)/r;p+=ws[i];c.save();c.translate(cx+Math.sin(a)*r,cy+(low?1:-1)*Math.cos(a)*r);c.rotate(low?-a:a);T(c,x,0,0,{f,w,s,col,stroke,al:'center'});c.restore()});
+}
+function spark(c,x,y,r,col){c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fillStyle=col;c.fill()}
+const rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
+/* cada estilo serve para o dia da semana e para o mês: I.t é o texto, I.sub a linha de baixo */
+const DSTYLES=[
+['groovy','Anos 70',(c,I)=>{
+  const b=box(c,I.t,F.gr,400,330,850,300),y=90,k=Math.min(1,b.s/200),A=acc2();
+  [[130,A],[92,mix(A,'#ffd166',.45)],[56,mix(A,'#ffd166',.95)],[22,onCol(ink())]].forEach(([w,col],i)=>{const f=()=>put(c,I.t,540,y,b,{col,stroke:w*k});i?noSh(c,f):f()});
+  noSh(c,()=>put(c,I.t,540,y,b));subL(c,I.sub,y+b.h+65*k+72);
+}],
+['cromo','Cromado',(c,I)=>{
+  const b=box(c,I.t,F.ch,400,340,880,300),y=80,g=c.createLinearGradient(0,y,0,y+b.h);
+  [[0,'#ffffff'],[.3,'#a9c8f5'],[.5,'#4a6ca8'],[.54,'#f4f9ff'],[.78,'#b7cdea'],[1,'#ffffff']].forEach(s=>g.addColorStop(...s));
+  put(c,I.t,540,y,b,{col:acc2(),stroke:b.s*.2});
+  noSh(c,()=>{put(c,I.t,540,y,b,{col:'#0d1630',stroke:b.s*.11});put(c,I.t,540,y,b,{col:g});
+    spark(c,540-b.w/2+6,y+10,58,'#ffffff');spark(c,540+b.w/2-10,y+b.h-14,74,'#ffffff');spark(c,540+b.w*.22,y-6,36,'#ffffff')});
+  subL(c,I.sub,y+b.h+120);
+}],
+['universitario','Universitário',(c,I)=>{
+  const t=I.t.toUpperCase(),b=box(c,t,F.sl,400,250,800,220),R=1050,cy=100+b.a+R,k=b.s;
+  arc(c,t,540,cy,R,F.sl,400,k,{col:acc2(),stroke:k*.24});noSh(c,()=>{arc(c,t,540,cy,R,F.sl,400,k,{col:onCol(ink()),stroke:k*.1});arc(c,t,540,cy,R,F.sl,400,k)});
+  const hw=b.w/2+40,y=cy-Math.sqrt(R*R-hw*hw)+70,e=Math.min(440,Math.max(230,hw));
+  star(c,540,y,30,acc2());ln(c,540-e,y,540-56,y,8,ink());ln(c,540+56,y,540+e,y,8,ink());
+  subL(c,I.sub.toUpperCase(),y+92,{f:F.sl,w:400,s:42,ls:2});
+}],
+['beisebol','Beisebol',(c,I)=>{
+  const b=box(c,I.t,F.os,700,330,840,290),y=-b.h/2,x0=-b.w/2,x1=b.w/2,by=b.h/2,A=acc2();
+  c.save();c.translate(540,300);c.rotate(-.12);
+  c.beginPath();c.moveTo(x1-10,by-30);c.quadraticCurveTo(x1+60,by+30,x1-60,by+46);c.quadraticCurveTo(0,by+30,x0-10,by+130);c.quadraticCurveTo(0,by+96,x1-40,by+124);c.quadraticCurveTo(x1+130,by+90,x1-10,by-30);c.closePath();c.fillStyle=A;c.fill();
+  put(c,I.t,0,y,b,{col:A,stroke:b.s*.17});noSh(c,()=>{put(c,I.t,0,y,b,{col:onCol(ink()),stroke:b.s*.06});put(c,I.t,0,y,b)});
+  c.restore();subL(c,I.sub,300+by+210+b.w*.06);
+}],
+['neon','Letreiro néon',(c,I)=>{
+  const b=box(c,I.t,F.ne,400,300,780,250),A=O.acc,lt=mix(A,'#ffffff',.82),y=130,H=b.h+120,w2=b.w/2+70;
+  const glow=(bl,f)=>{const s=[c.shadowColor,c.shadowBlur,c.shadowOffsetY];c.shadowColor=A;c.shadowOffsetY=0;for(const q of bl){c.shadowBlur=q;f()}[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=s};
+  glow([50,18],()=>{rr(c,540-w2,y-60,w2*2,H,50);c.strokeStyle=lt;c.lineWidth=9;c.stroke()});
+  glow([70,34,12],()=>put(c,I.t,540,y,b,{col:lt}));
+  noSh(c,()=>put(c,I.t,540,y,b,{col:'#ffffff'}));subL(c,I.sub,y-60+H+96,{f:F.ne,w:400});
+}],
+['pincel','Pincelada',(c,I)=>{
+  const t=I.t.toUpperCase(),b=box(c,t,F.pm,400,290,800,230),A=acc2(),hh=b.h/2+46,hw=b.w/2+66,N=16;
+  c.save();c.translate(540,220);c.rotate(-.05);c.fillStyle=A;c.beginPath();
+  for(let i=0;i<=N;i++)c.lineTo(-hw+i/N*hw*2,-hh+rnd(i)*16);for(let i=0;i<=N;i++)c.lineTo(hw-30+rnd(i+30)*70*(i%2),-hh+i/N*hh*2);
+  for(let i=0;i<=N;i++)c.lineTo(hw-i/N*hw*2,hh-rnd(i+60)*16);for(let i=0;i<=N;i++)c.lineTo(-hw+20-rnd(i+90)*70*(i%2),hh-i/N*hh*2);c.closePath();c.fill();
+  noSh(c,()=>put(c,t,0,-b.h/2,b,{col:onCol(A)}));c.restore();
+  subL(c,I.sub,220+hh+110,{f:F.pm,w:400,s:50});
+}],
+['pixel','Videogame',(c,I)=>{
+  const t=I.t.toUpperCase(),b=box(c,t,F.px,400,210,880,210),u=b.s/20,y=60;
+  put(c,t,540+3*u,y+3*u,b,{col:mix(acc2(),'#000000',.45)});
+  noSh(c,()=>{put(c,t,540+2*u,y+2*u,b,{col:acc2()});put(c,t,540+u,y+u,b,{col:acc2()});put(c,t,540,y,b)});
+  const yy=y+b.h+80,g=10,w=(900-g*(I.n-1))/I.n;for(let i=0;i<I.n;i++){c.globalAlpha=i<=I.i?1:.3;c.fillStyle=i<=I.i?acc2():ink();c.fillRect(90+i*(w+g),yy,w,40);c.globalAlpha=1}
+  T(c,`${I.cat==='sem'?'DIA':'MÊS'} ${I.i+1}/${I.n}`,90,yy+100,{f:F.px,w:400,s:34});
+  const s=I.sub.toUpperCase();if(s)T(c,s,90,yy+168,{f:F.px,w:400,s:fit(c,s,F.px,400,28,900),a:.9});
+}],
+['cortado','Cortado',(c,I)=>{
+  const t=I.t.toUpperCase(),b=box(c,t,F.a,400,520,860,440),y=50,g=I.sub?70:18,md=y+b.h*.52;
+  c.save();c.beginPath();c.rect(0,0,1080,md);c.clip();put(c,t,515,y,b);c.restore();
+  c.save();c.beginPath();c.rect(0,md+g,1080,900);c.clip();put(c,t,565,y+g,b,{col:acc2()});c.restore();
+  subL(c,I.sub,md+g/2+14,{s:40});
+}],
+['recorte','Recorte de revista',(c,I)=>{
+  const P=[['#f6f0e2','#191919'],[O.acc,onAcc()],['#191919','#ffffff'],['#ffd84d','#191919'],['#ffffff',lum(O.acc)>.45?'#191919':O.acc],['#bfe3e0','#191919']],FS=[[F.a,400],[F.pf,900],[F.sl,400],[F.s,800],[F.go,400],[F.gr,400],[F.m,700]];
+  const L=I.t.replace('-','- ').split(' '),w=Math.min(200,930/Math.max(...L.map(x=>x.length))),h=w*1.28;let y=70,j=0;
+  L.forEach(l=>{[...l].forEach((x,i)=>{const r=rnd(j+3),[bg,fg]=P[j*5%P.length],[f,fw]=FS[(j*3+1)%FS.length],X=540-l.length*w/2+i*w+w/2,Y=y+h/2+(rnd(j+9)-.5)*w*.22,a=w*.51,e=h*.48,s=r>.35?x.toUpperCase():x;
+    c.save();c.translate(X,Y);c.rotate((rnd(j+20)-.5)*.2);j++;
+    c.beginPath();c.moveTo(-a,-e+r*10);c.lineTo(a-r*8,-e);c.lineTo(a,e-r*12);c.lineTo(-a+r*9,e);c.closePath();c.fillStyle=bg;c.fill();
+    noSh(c,()=>{if(/[-,]/.test(x))T(c,x,0,w*.2,{f:F.s,w:800,s:w*.8,al:'center',col:fg});else{const q=box(c,s,f,fw,w*1.1,w*.74,h*.74);put(c,s,0,-q.h/2,q,{col:fg})}});c.restore()});y+=h+26});
+  subL(c,I.sub,y+60);
+}],
+['gotico','Gótico',(c,I)=>{
+  const b=box(c,I.t,F.go,400,420,920,380),y=50;put(c,I.t,546+b.s*.02,y+b.s*.035,b,{col:acc2()});noSh(c,()=>{put(c,I.t,540,y,b,{col:onCol(ink()),stroke:b.s*.035});put(c,I.t,540,y,b)});
+  const yy=y+b.h+60;ln(c,150,yy,490,yy,4,ink());ln(c,590,yy,930,yy,4,ink());c.save();c.translate(540,yy);c.rotate(Math.PI/4);c.fillStyle=acc2();c.fillRect(-17,-17,34,34);c.restore();
+  subL(c,I.sub,yy+86,{f:F.go,w:400,s:64});
+}],
+['painel','Painel de aeroporto',(c,I)=>{
+  const row=(t,y,max,col)=>{const ch=[...t],g=8,w=Math.min(max,(960-g*(ch.length-1))/ch.length),h=w*1.5,x0=540-(ch.length*(w+g)-g)/2;
+    ch.forEach((x,i)=>{const X=x0+i*(w+g);rr(c,X,y,w,h,w*.1);c.fillStyle='#1a1b1d';c.fill();noSh(c,()=>{c.fillStyle='#26282b';rr(c,X,y,w,h/2,w*.1);c.fill();
+      if(x!==' '){const s=fit(c,x,F.a,400,w*1.02,w*.8);T(c,x,X+w/2,y+h/2+s*.43,{f:F.a,w:400,s,al:'center',col})}
+      c.fillStyle='#000';c.fillRect(X,y+h/2-2,w,4);c.fillStyle='#55585c';c.fillRect(X,y+h/2-10,4,20);c.fillRect(X+w-4,y+h/2-10,4,20)})});return y+h};
+  let y=50;I.t.toUpperCase().split(' ').forEach(l=>{y=row(l,y,190,'#f6f3ea')+16});
+  if(O.dsub!=='nada')y=row(I.day?`${pad(I.day)} ${MES[I.mo].toUpperCase()} ${I.y}`:String(I.y),y+6,86,lum(O.acc)>.12?O.acc:'#ffd84d');
+  if(O.dsub==='treino')subL(c,I.sub,y+76,{f:F.m});
+}],
+['inicial','Inicial gigante',(c,I)=>{
+  const l=I.t[0].toUpperCase(),g=box(c,l,F.pf,900,900,760,620,true);put(c,l,540,40,g,{col:acc2()});
+  const b=box(c,I.t,F.pf,900,230,940,210,true),y=40+g.h*.56;put(c,I.t,540,y,b,{col:onCol(ink()),stroke:b.s*.09});noSh(c,()=>put(c,I.t,540,y,b));
+  subL(c,I.sub,40+Math.max(g.h,g.h*.56+b.h)+84,{s:42});
+}],
+['fofo','Adesivo fofo',(c,I)=>{
+  const b=box(c,I.t,F.dy,700,290,820,260);c.font=`700 ${b.s}px ${F.dy}`;const ch=[...I.t],ws=ch.map(x=>c.measureText(x).width),W=ws.reduce((a,x)=>a+x,0),A=acc2(),y=110+b.a;
+  const C=[A,mix(A,'#ffd166',.6),mix(A,'#ff8ad4',.55),'#6ec6ff'],o={f:F.dy,w:700,s:b.s,al:'center'};
+  const pass=f=>{let x=540-W/2;ch.forEach((l,i)=>{c.save();c.translate(x+ws[i]/2,y+(i%2?1:-1)*b.s*.05);c.rotate((i%2?1:-1)*.07);f(l,i);c.restore();x+=ws[i]})};
+  pass(l=>T(c,l,0,0,{...o,col:'#ffffff',stroke:b.s*.3}));
+  noSh(c,()=>{pass(l=>T(c,l,0,0,{...o,col:'#2a1a2e',stroke:b.s*.1}));pass((l,i)=>T(c,l,0,0,{...o,col:C[i%4]}))});
+  subL(c,I.sub,y-b.a+b.h+b.s*.2+84,{f:F.dy});
+}],
+['pontilhado','Pontilhado',(c,I)=>{
+  const t=I.t.toUpperCase(),b=box(c,t,F.a,400,520,940,440),y=50,o=document.createElement('canvas');o.width=1080;o.height=600;const x=o.getContext('2d'),p=Math.max(9,b.s/22);
+  x.fillStyle=ink();for(let Y=y,r=0;Y<y+b.h+p;Y+=p*.5,r++){const k=1-(Y-y)/b.h;for(let X=(r%2)*p/2;X<1080;X+=p)dot(x,X,Y,p*(.2+.5*Math.max(0,k)),ink())}
+  x.globalCompositeOperation='destination-in';put(x,t,540,y,b,{col:'#000'});c.drawImage(o,0,0);
+  put(c,t,540,y,b,{col:acc2(),stroke:5});subL(c,I.sub,y+b.h+84);
+}],
+['lista','Na lista',(c,I)=>{
+  const wk=I.cat==='sem',N=wk?[1,2,3,4,5,6,0].map(i=>DIAS[i]):MESN;let y=20;
+  N.forEach((n,i)=>{const on=i===I.i,t=(on?I.t:n).toUpperCase(),b=on?box(c,t,F.a,400,260,960,220):box(c,'H',F.a,400,200,900,wk?66:44);if(on&&i)y+=26;
+    T(c,t,60,y+b.a,{f:F.a,w:400,s:b.s,ls:on?0:2,col:on?acc2():ink(),stroke:on?0:3,a:on?1:Math.max(.45,.95-Math.abs(i-I.i)*.09)});y+=b.h+(on?50:wk?36:26)});
+  if(I.sub)T(c,I.sub,60,y+46,{s:fit(c,I.sub,F.s,700,42,940),w:700});
+}]
+];
 
 const TPL=[
 /* ----- números ----- */
@@ -1656,10 +1824,7 @@ const TPL=[
   const st=m.stats.slice(0,3).map(x=>x[1]).join('  ·  ');T(c,st,70,y,{s:fit(c,st,F.s,700,48,940),w:700});
 }},
 {id:'calendario',name:'Calendário',cat:'txt',draw(c,d,m){
-  const now=new Date();let day=String(now.getDate()),mon=MES[now.getMonth()],yr=String(now.getFullYear()),dm;
-  if(dm=d.date.match(/(\d{1,2})\s+(?:de\s+)?([a-zçã]+)\.?\s+(?:de\s+)?(\d{4})/i)){day=dm[1];mon=plain(dm[2]).slice(0,3);yr=dm[3]}
-  else if(dm=d.date.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){day=String(+dm[1]);mon=MES[+dm[2]-1]||mon;yr=dm[3].length===2?'20'+dm[3]:dm[3]}
-  mon=mon.toUpperCase();
+  const w=d.when||new Date(),day=String(w.getDate()),mon=MES[w.getMonth()].toUpperCase(),yr=String(w.getFullYear());
   const dw=T(c,day,56,440,{f:F.a,w:400,s:420});const x=56+dw+40;
   T(c,mon,x,250,{s:fit(c,mon,F.s,800,120,1020-x),w:800});T(c,yr,x,340,{s:70,w:500,a:.8});T(c,m.word,x,432,{s:fit(c,m.word,F.s,800,40,1020-x),w:800,col:acc2(),ls:4});
   ln(c,60,500,1020,500,4,ink(),.8);
@@ -1680,9 +1845,64 @@ const TPL=[
   const hv=`${m.hero.v}${m.hero.s?' '+m.hero.s:''}`,s=fit(c,hv,F.r,400,230,960);y+=s*.95;
   T(c,hv,52,y,{f:F.r,w:400,s});y+=90;
   const sub=m.rest.slice(0,2).map(x=>x[1]).join(' · ');if(sub)T(c,sub,60,y,{f:F.r,w:400,s:fit(c,sub,F.r,400,64,960,true),it:true,col:acc2()});
+}},
+/* ----- dia da semana e mês ----- */
+...['sem','mes'].flatMap(cat=>DSTYLES.map(([k,name,fn])=>({id:cat+k,name,cat,need:d=>!!whenOf(d,cat),why:'data',draw(c,d,m){fn(c,dInfo(d,m,cat))}}))),
+{id:'semfolhinha',name:'Folhinha',cat:'sem',need:d=>!!whenOf(d,'sem'),why:'data',draw(c,d,m){
+  const I=dInfo(d,m,'sem'),X=170,W=740,H=830,Y=70,K='#1b1b1b';
+  c.save();c.translate(540,480);c.rotate(-.035);c.translate(-540,-480);
+  rr(c,X,Y,W,H,44);c.fillStyle='#fbf8f1';c.fill();
+  noSh(c,()=>{
+    c.save();rr(c,X,Y,W,H,44);c.clip();c.fillStyle=O.acc;c.fillRect(X,Y,W,210);c.restore();
+    for(const x of [X+170,X+W-170]){dot(c,x,Y+44,20,'rgba(0,0,0,.35)');rr(c,x-11,Y-44,22,92,11);c.fillStyle='#d5d9dc';c.fill()}
+    const t=I.t.toUpperCase(),b=box(c,t,F.a,400,120,W-110,92);put(c,t,540,Y+92,b,{col:onAcc()});
+    const n=String(I.day),g=box(c,n,F.a,400,460,W-120,370);put(c,n,540,Y+256,g,{col:K});
+    const s=`${MESN[I.mo]} ${I.y}`.toUpperCase();T(c,s,540,Y+714,{s:fit(c,s,F.s,800,50,W-120,false,5),w:800,al:'center',col:K,ls:5});
+    if(O.dsub==='treino')T(c,I.sub,540,Y+778,{s:fit(c,I.sub,F.s,600,36,W-100),w:600,al:'center',col:K,a:.75});
+  });c.restore();
+}},
+{id:'semcirculos',name:'Minha semana',cat:'sem',need:d=>!!whenOf(d,'sem'),why:'data',draw(c,d,m){
+  const I=dInfo(d,m,'sem'),b=box(c,I.t,F.pf,900,250,940,260,true);put(c,I.t,540,50,b);const y=50+b.h+110;
+  for(let i=0;i<7;i++){const dw=(i+1)%7,on=dw===I.dw,x=120+i*140,L=()=>T(c,DIAS[dw][0],x,y+19,{s:54,w:800,al:'center',col:on?onCol(acc2()):ink()});
+    if(on){dot(c,x,y,64,acc2());noSh(c,L)}else{c.beginPath();c.arc(x,y,56,0,Math.PI*2);c.strokeStyle=ink();c.lineWidth=4;c.globalAlpha=.6;c.stroke();c.globalAlpha=1;L()}
+    T(c,sameWeek(I.date,dw).getDate(),x,y+120,{s:34,w:on?800:500,al:'center',a:on?1:.8})}
+  subL(c,I.sub,y+200,{s:42,w:600});
+}},
+{id:'mesgrade',name:'Calendário do mês',cat:'mes',need:d=>!!whenOf(d,'mes'),why:'data',draw(c,d,m){
+  const I=dInfo(d,m,'mes'),b=box(c,I.t,F.os,700,250,900,240);put(c,I.t,540,40,b,{col:acc2()});let y=40+b.h+90;
+  for(let i=0;i<7;i++)T(c,DIAS[(i+1)%7][0],120+i*140,y,{s:36,w:800,al:'center',a:.75});
+  ln(c,60,y+26,1020,y+26,3,ink(),.6);y+=98;
+  const off=(new Date(I.y,I.mo,1).getDay()+6)%7;
+  for(let n=1;n<=I.dim;n++){const q=off+n-1,x=120+(q%7)*140,yy=y+Math.floor(q/7)*96;
+    if(n===I.day){dot(c,x,yy-17,46,acc2());noSh(c,()=>T(c,n,x,yy,{s:50,w:800,al:'center',col:onCol(acc2())}))}else T(c,n,x,yy,{s:48,w:600,al:'center'})}
+  subL(c,I.sub,y+Math.floor((off+I.dim-1)/7)*96+92,{s:40,w:600});
+}},
+{id:'mesnumero',name:'Número e letra',cat:'mes',need:d=>!!(whenOf(d,'mes')||{}).day,why:'dia',draw(c,d,m){
+  const I=dInfo(d,m,'mes'),n=String(I.day),g=box(c,n,F.a,400,760,820,620);put(c,n,540,40,g);
+  const b=box(c,I.t,F.os,700,300,940,270),cy=40+g.h*.68;c.save();c.translate(540,cy);c.rotate(-.1);
+  put(c,I.t,0,-b.h/2,b,{col:onCol(acc2()),stroke:b.s*.13});noSh(c,()=>put(c,I.t,0,-b.h/2,b,{col:acc2()}));c.restore();
+  subL(c,I.sub,Math.max(40+g.h,cy+b.h/2+50)+80);
+}},
+{id:'mescarimbo',name:'Carimbo postal',cat:'mes',need:d=>!!(whenOf(d,'mes')||{}).day,why:'dia',draw(c,d,m){
+  const I=dInfo(d,m,'mes'),cx=370,cy=360,R=290,col=ink();c.save();c.translate(540,360);c.rotate(-.1);c.translate(-540,-360);
+  for(const [r,w] of [[R,12],[R-24,4],[R-112,4]]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+  const top=(d.local||m.word).toUpperCase().slice(0,26),bot=`${DIAS[I.dw]} · ${I.y}`.toUpperCase();
+  arc(c,top,cx,cy,R-86,F.s,800,fit(c,top,F.s,800,50,560),{col});arc(c,bot,cx,cy,R-50,F.s,800,38,{col,low:true});
+  const n=String(I.day),g=box(c,n,F.a,400,190,240,150);put(c,n,cx,cy-118,g,{col:acc2()});
+  const t=I.t.toUpperCase(),b=box(c,t,F.a,400,84,310,66);put(c,t,cx,cy+56,b,{col});
+  c.strokeStyle=col;c.lineWidth=9;c.lineCap='round';for(let i=0;i<6;i++){c.beginPath();for(let x=0;x<=345;x+=5)c.lineTo(R+cx+14+x-(Math.abs(i-2.5)>2?26:0),cy-150+i*60+Math.sin(x/345*Math.PI*4)*17);c.stroke()}
+  c.restore();subL(c,I.sub,790,{s:42,w:600});
+}},
+{id:'mesano',name:'O ano em pontos',cat:'mes',need:d=>!!whenOf(d,'mes'),why:'data',draw(c,d,m){
+  const I=dInfo(d,m,'mes'),t=I.t.toUpperCase(),b=box(c,t,F.a,400,260,940,220);put(c,t,540,40,b);let y=40+b.h+70;
+  for(let mo=0;mo<12;mo++){const n=new Date(I.y,mo+1,0).getDate(),now=mo===I.mo,col=now?acc2():ink();
+    T(c,MES[mo].toUpperCase(),60,y+13,{f:F.m,s:30,w:700,col,a:mo<=I.mo?1:.5});
+    for(let k=1;k<=n;k++){c.globalAlpha=mo<I.mo||now&&(!I.day||k<=I.day)?1:.35;dot(c,160+(k-1)*28.4,y+2,now&&k===I.day?15:9,col);c.globalAlpha=1}
+    y+=48}
+  subL(c,I.sub,y+50,{s:42,w:600});
 }}
 ];
-const WHY={rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',murph:'Escolha Crossfit e toque em Murph, em Treinos prontos',rounds:'Toque em Murph em 20 rounds, em Treinos prontos',exv:'Registre tempo, repetições ou distância em pelo menos 2 exercícios',exr:'Registre as repetições dos exercícios em Dados',ex:'Adicione os exercícios em Dados',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',logo:'Escolha ou envie a logo do grupo em Estilo',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
+const WHY={data:'Escreva a data como 19 dez 2026, ou escolha o dia ou o mês nos botões em cima dos modelos',dia:'Escolha Do treino nos botões de mês, para o modelo saber o dia',rota:'Cole a figurinha do Strava que tem o mapa, ou envie o GPX',gpx:'Precisa do GPX, que traz a rota com os km',parc:'Cole as parciais (print da tela Parciais do Strava ou o texto)',gpxparc:'Precisa do GPX e das parciais',rotaparc:'Precisa da rota e das parciais',prof:'Precisa do GPX',wod:'Adicione os exercícios em Dados, ou o resultado',est:'Adicione as estações em Dados',murph:'Escolha Crossfit e toque em Murph, em Treinos prontos',rounds:'Toque em Murph em 20 rounds, em Treinos prontos',exv:'Registre tempo, repetições ou distância em pelo menos 2 exercícios',exr:'Registre as repetições dos exercícios em Dados',ex:'Adicione os exercícios em Dados',ext:'Adicione o tempo de pelo menos 2 exercícios em Dados',prev:'Preencha o tempo anterior para comparar',int:'Aparece em treino de tiros (pelo nome ou pelo tipo) com o ritmo de cada tiro nas parciais',logo:'Escolha ou envie a logo do grupo em Estilo',mapa:'Tire um print da tela do treino no Strava, com o mapa, e use Escolher print ou Colar do Strava; ou envie o GPX',prova:'Aparecem quando o nome do treino indica uma prova (como "Meia Maratona do Rio" ou "10K Tribuna") ou quando o tipo é Prova'};
 
 function trim(cv,p=28){
   const c=cv.getContext('2d'),w=cv.width,h=cv.height,a=new Uint32Array(c.getImageData(0,0,w,h).data.buffer);
@@ -1710,7 +1930,7 @@ function place(w,h){
 const frameBg=()=>photo?`url("${photo.src}")`:lum(ink())>.5?'linear-gradient(165deg,#56646b,#262e33 55%,#101416)':'linear-gradient(165deg,#f2f3ef,#cfd6d2)';
 
 async function render(){
-  exSync();
+  exSync();dateUI();
   if(busy){again=true;return}busy=true;
   $('#status').textContent='Gerando…';
   const d=data(),m=M(d),g=$('#grid'),locked={};g.innerHTML='';
@@ -1862,9 +2082,10 @@ $('#splitShot').addEventListener('change',e=>{const f=e.target.files[0];if(f)rea
 const save=()=>{try{localStorage.setItem('rs-v3',JSON.stringify({f:fields(),O,sample:isSample,geo:isSample?null:{route:GEO.route,prof:GEO.prof,rurl:GEO.rurl,rimgT:GEO.rimgT,map:GEO.map?{su:GEO.map.su,mu:GEO.map.mu,T:GEO.map.T,attr:GEO.map.attr}:null}}))}catch(_){}};
 $('#raw').addEventListener('change',()=>{const t=$('#raw').value;if(t.trim())readText(t)});
 IDS.forEach(k=>$('#'+k).addEventListener('input',()=>{if(isSample)realData();later()}));
+$('#data').addEventListener('input',()=>{O.dw=O.mo=null});
 $('#km').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
 $('#tempo').addEventListener('input',()=>{$('#ritmo').value='';$('#vel').value=''});
-$('#clear').addEventListener('click',()=>{blank();realData();$('#raw').value='';say('');$('#data').value=fDate(new Date());later()});
+$('#clear').addEventListener('click',()=>{blank();O.dw=O.mo=null;realData();$('#raw').value='';say('');$('#data').value=fDate(new Date());later()});
 $('#gpx').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
@@ -1885,6 +2106,21 @@ $('#photo').addEventListener('change',e=>{
 $('#sport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSport(b.dataset.v);later()});
 $('#ink').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.ink=b.dataset.v;$$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x===b));later()});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O.cat=b.dataset.v;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+/* opções das datas: dia, mês, jeito de escrever e linha de baixo */
+function dateUI(){
+  const on=O.cat==='sem'||O.cat==='mes';$('#dates').hidden=!on;if(!on)return;
+  $$('#dates [data-d]').forEach(x=>{x.hidden=x.dataset.d!==O.cat});
+  const d=data(),W=whenOf(d,'sem'),D=whenOf(d,'mes'),dw=W?W.dw:5,mo=D?D.mo:11;
+  const seg=(id,k,L)=>{const x=$('#'+id),ls=L.map(q=>q[1]).join('|');
+    if(x.dataset.l!==ls){x.dataset.l=ls;x.textContent='';L.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.dataset.v=JSON.stringify(v);x.appendChild(b)})}
+    [...x.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===JSON.stringify(O[k]??null)))};
+  seg('dwSeg','dw',[[null,'Do treino'],...[1,2,3,4,5,6,0].map(i=>[i,DIAS[i].slice(0,3)])]);
+  seg('wtxSeg','wtx',[['nome',DIAS[dw]],...(dw%6?[['feira',DIAS[dw]+'-feira']]:[]),['curto',DIAS[dw].slice(0,3)],['giria',DIAG[dw]]]);
+  seg('moSeg','mo',[[null,'Do treino'],...MESN.map((n,i)=>[i,n.slice(0,3)])]);
+  seg('mtxSeg','mtx',[['nome',MESN[mo]],['curto',MESN[mo].slice(0,3)],['ola','Olá, '+MESN[mo].toLowerCase()]]);
+  seg('dsubSeg','dsub',[['data','Data'],['treino','Números do treino'],['nada','Nada']]);
+}
+$('#dates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=[...b.parentNode.children].indexOf(b),id=b.parentNode.id;O[k]=JSON.parse(b.dataset.v);save();render();if(!b.isConnected)$('#'+id).children[i]?.focus()});
 $('#acc').addEventListener('input',e=>{O.acc=e.target.value;later()});
 $('#shadow').addEventListener('change',e=>{O.shadow=e.target.checked;later()});
 $('#pos').addEventListener('change',e=>{O.pos=e.target.value;later()});
@@ -2140,7 +2376,7 @@ window.RS={setLogoImg,LOGO,videoStory,fromStrava,TPL,M,build,checks,parseText,pa
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rs-v3')||localStorage.getItem('rs-v2')||'null')}catch(_){}
 if(saved&&saved.O)Object.assign(O,saved.O);
 if(!SP[O.sport])O.sport='run';
-if(!['all','num','txt','rota','parc','sp','murph','logo'].includes(O.cat))O.cat='all';
+if(!['all','num','txt','rota','parc','sp','murph','sem','mes','logo'].includes(O.cat))O.cat='all';
 if(saved&&saved.f&&!saved.sample){
   isSample=false;setSport(O.sport,{sample:false});
   IDS.forEach(k=>{if(saved.f[k]!==undefined)$('#'+k).value=saved.f[k]});$('#sampleTag').hidden=true;
@@ -2151,7 +2387,7 @@ if(saved&&saved.f&&!saved.sample){
 $('#acc').value=O.acc;$('#shadow').checked=O.shadow;$('#pos').value=O.pos;
 $$('#ink button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.ink));
 $$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===O.cat));
-const fonts=['400 100px Anton','400 100px "Saira Stencil One"','600 100px Caveat','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
+const fonts=['400 100px "Alfa Slab One"','700 100px DynaPuff','700 100px "Oleo Script"','400 100px "Permanent Marker"','400 100px "Pirata One"','900 100px "Playfair Display"','italic 900 100px "Playfair Display"','400 100px "Press Start 2P"','400 100px "Racing Sans One"','400 100px Shrikhand','400 100px "Tilt Neon"','400 100px Anton','400 100px "Saira Stencil One"','600 100px Caveat','700 100px "Inter Tight"','800 100px "Inter Tight"','500 100px "Inter Tight"','600 100px "Inter Tight"','400 100px "Instrument Serif"','italic 400 100px "Instrument Serif"','400 100px "JetBrains Mono"','700 100px "JetBrains Mono"'];
 window.RS.ready=Promise.race([Promise.all(fonts.map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3500))]).catch(()=>{}).then(render);
 }
 </script>
